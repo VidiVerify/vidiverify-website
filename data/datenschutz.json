@@ -1,7 +1,7 @@
 {
    "title": "Datenschutzerklärung",
    "subtitle": "für die Nutzung der VidiVerify-Anwendung und der Website",
-   "date": "Stand: 25.09.2026",
+   "date": "Stand: 26.12.2026",
    "summary": {
       "title": "Auf einen Blick",
       "items": [
@@ -252,11 +252,11 @@
             },
             {
                "type": "p",
-               "text": "Mit der Anfrage wird festgehalten, dass die Allgemeinen Geschäftsbedingungen anerkannt und die Erklärung zum vorzeitigen Erlöschen des Widerrufsrechts abgegeben wurden (letztere nur bei einer kostenpflichtigen Lizenz), jeweils mit der Kennung der Fassung, die zu diesem Zeitpunkt galt. Zweck ist der Nachweis gegenüber dem Kunden und im Streitfall. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO sowie Art. 6 Abs. 1 lit. c und f DSGVO; das berechtigte Interesse liegt in der Beweisbarkeit des Vertragsinhalts."
+               "text": "Mit der Anfrage wird festgehalten, dass die Allgemeinen Geschäftsbedingungen anerkannt sowie, nur bei einer kostenpflichtigen Lizenz, die Zustimmung zur begrenzten Dauer von Aktualisierungen und die Erklärung zum vorzeitigen Erlöschen des Widerrufsrechts abgegeben wurden, jeweils mit der Kennung der Fassung, die zu diesem Zeitpunkt galt. Zweck ist der Nachweis gegenüber dem Kunden und im Streitfall. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO sowie Art. 6 Abs. 1 lit. c und f DSGVO; das berechtigte Interesse liegt in der Beweisbarkeit des Vertragsinhalts."
             },
             {
                "type": "p",
-               "text": "Der Anfragedatensatz wird gelöscht, sobald der Vorgang abgeschlossen ist, spätestens automatisch nach 180 Tagen. Eine Nutzung der Angaben zu Werbezwecken findet nicht statt; ein Newsletter wird nicht angeboten."
+               "text": "Der Anfragedatensatz wird gelöscht, sobald der Vorgang abgeschlossen ist, spätestens automatisch nach 180 Tagen. Kommt ein Kundenverhältnis zustande, werden die abgegebenen Erklärungen mit Zeitpunkt und Fassungskennung in den Kundendatensatz übernommen und dort aufbewahrt, solange die Lizenz besteht und Ansprüche daraus geltend gemacht werden können. Eine Nutzung der Angaben zu Werbezwecken findet nicht statt; ein Newsletter wird nicht angeboten."
             }
          ]
       },
@@ -463,7 +463,7 @@
                   "Betriebsprotokolle der Anwendungsdienste: wenige Tage bei Cloudflare; Hashwert der IP-Adresse zur Missbrauchsabwehr: höchstens 60 Sekunden.",
                   "Reichweitenmessung: zusammengefasste Angaben ohne Personenbezug, keine IP-Speicherung.",
                   "Downloadzähler: Zählstände ohne Personenbezug, höchstens 400 Tage.",
-                  "Bestellanfragen: bis zum Abschluss des Vorgangs, spätestens automatisch nach 180 Tagen.",
+                  "Bestellanfragen: bis zum Abschluss des Vorgangs, spätestens automatisch nach 180 Tagen; die darin abgegebenen Erklärungen im Kundendatensatz, solange die Lizenz besteht und Ansprüche daraus geltend gemacht werden können.",
                   "Kaufvorgänge über Paddle: Vormerkung spätestens nach 180 Tagen, Bezahlschritt nach 24 Stunden (Zahlungslink 30 Tage), Transaktionszuordnung und vorgemerkte ungeklärte Käufe spätestens nach 400 Tagen; Rechnungsdaten liegen bei Paddle nach dessen Fristen.",
                   "Vermerke gegen doppelte Benachrichtigungen (nur Vorgangskennungen): 30 beziehungsweise 100 Tage.",
                   "Lizenzeinträge und Kaufhistorie: dauerhaft, damit die Lizenz erneut abgerufen und nach einer Erstattung richtig zugeordnet werden kann; Löschung auf Verlangen.",

@@ -1,7 +1,7 @@
 {
    "title": "Privacy Policy",
    "subtitle": "for the use of the VidiVerify application and website",
-   "date": "Version: 25.09.2026",
+   "date": "Version: 26.12.2026",
    "notice": "This English version is a convenience translation. Only the German version is legally binding.",
    "summary": {
       "title": "At a glance",
@@ -253,11 +253,11 @@
             },
             {
                "type": "p",
-               "text": "Together with the request, it is recorded that the General Terms and Conditions were accepted and that the declaration on the early expiry of the right of withdrawal was made (the latter only for a paid license), each with the identifier of the version in force at that time. The purpose is proof towards the customer and in the event of a dispute. The legal basis is Art. 6(1)(b) GDPR and Art. 6(1)(c) and (f) GDPR; the legitimate interest lies in being able to prove the content of the contract."
+               "text": "Together with the request, it is recorded that the General Terms and Conditions were accepted and, only for a paid license, that consent to the limited duration of updates and the declaration on the early expiry of the right of withdrawal were given, each with the identifier of the version in force at that time. The purpose is proof towards the customer and in the event of a dispute. The legal basis is Art. 6(1)(b) GDPR and Art. 6(1)(c) and (f) GDPR; the legitimate interest lies in being able to prove the content of the contract."
             },
             {
                "type": "p",
-               "text": "The request record is deleted as soon as the matter is completed, automatically after 180 days at the latest. The information is not used for advertising purposes; no newsletter is offered."
+               "text": "The request record is deleted as soon as the matter is completed, automatically after 180 days at the latest. If a customer relationship is established, the declarations made are transferred to the customer record with their time and version identifier and kept there for as long as the license exists and claims arising from it can be asserted. The information is not used for advertising purposes; no newsletter is offered."
             }
          ]
       },
@@ -464,7 +464,7 @@
                   "Operating logs of the application services: a few days at Cloudflare; hash of the IP address for abuse prevention: no longer than 60 seconds.",
                   "Audience measurement: aggregated data without personal reference, no IP storage.",
                   "Download counter: counts without personal reference, no longer than 400 days.",
-                  "Order requests: until the matter is completed, automatically after 180 days at the latest.",
+                  "Order requests: until the matter is completed, automatically after 180 days at the latest; the declarations made in them in the customer record, for as long as the license exists and claims arising from it can be asserted.",
                   "Purchases via Paddle: purchase record after 180 days at the latest, payment step after 24 hours (payment link 30 days), transaction assignment and unresolved purchases marked for processing after 400 days at the latest; invoice data is held by Paddle according to its periods.",
                   "Records preventing duplicate notifications (transaction identifiers only): 30 or 100 days.",
                   "License entries and purchase history: permanently, so that the license can be retrieved again and assigned correctly after a refund; deletion on request.",
