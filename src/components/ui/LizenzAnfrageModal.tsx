@@ -1278,6 +1278,15 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
                                  </Kaestchen>
                                  {wunsch !== "free" && (
                                     <Kaestchen
+                                       id="zustimmung-updates"
+                                       checked={updatesOk}
+                                       onChange={(v) => { setUpdatesOk(v); if (v) setZustimmungFehler(false); }}
+                                    >
+                                       {t.updates}
+                                    </Kaestchen>
+                                 )}
+                                 {wunsch !== "free" && (
+                                    <Kaestchen
                                        id="zustimmung-widerruf"
                                        checked={widerrufOk}
                                        onChange={(v) => { setWiderrufOk(v); if (v) setZustimmungFehler(false); }}
@@ -1285,15 +1294,6 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
                                        {t.widerrufTeil1}{" "}
                                        <a href="#widerruf" style={{ color: CYAN }}>{t.widerrufLink}</a>
                                        {t.widerrufTeil2}
-                                    </Kaestchen>
-                                 )}
-                                 {wunsch !== "free" && (
-                                    <Kaestchen
-                                       id="zustimmung-updates"
-                                       checked={updatesOk}
-                                       onChange={(v) => { setUpdatesOk(v); if (v) setZustimmungFehler(false); }}
-                                    >
-                                       {t.updates}
                                     </Kaestchen>
                                  )}
                               </div>
