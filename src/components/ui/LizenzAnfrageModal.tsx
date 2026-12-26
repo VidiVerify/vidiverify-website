@@ -336,6 +336,9 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
 
    const [agbOk, setAgbOk] = useState(false);
    const [widerrufOk, setWiderrufOk] = useState(false);
+   // Begrenzte Updatedauer: weicht vom Gesetz ab und gilt nach § 327h BGB nur
+   // bei ausdrücklicher, gesonderter Zustimmung, darum ein eigenes Kästchen.
+   const [updatesOk, setUpdatesOk] = useState(false);
    const [zustimmungFehler, setZustimmungFehler] = useState(false);
    const zustimmungRef = useRef<HTMLDivElement>(null);
 
@@ -446,6 +449,7 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
             setRabattcode("");
             setAgbOk(false);
             setWiderrufOk(false);
+            setUpdatesOk(false);
             setZustimmungFehler(false);
             setLeer([]);
             setVvidFehler(false);
@@ -516,7 +520,7 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
       // widerrufen und nichts, das erlöschen könnte (Anwenderbefund
       // 11.09.2026). AGB und Datenschutz bleiben auch dort Pflicht.
       const widerrufNoetig = wunsch !== "free";
-      if (!agbOk || (widerrufNoetig && !widerrufOk)) {
+      if (!agbOk || (widerrufNoetig && (!widerrufOk || !updatesOk))) {
          setZustimmungFehler(true);
          setFehler(t.zustimmungFehlt);
          window.setTimeout(() => {
@@ -604,6 +608,7 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
                agb_zugestimmt: agbOk,
                // Bei FREE wird nichts erklärt, also auch nichts behauptet.
                widerruf_zugestimmt: wunsch !== "free" && widerrufOk,
+               updates_zugestimmt: wunsch !== "free" && updatesOk,
                agb_fassung: agbData.version,
                widerruf_fassung: widerrufData.version,
             }),
@@ -1280,6 +1285,15 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
                                        {t.widerrufTeil1}{" "}
                                        <a href="#widerruf" style={{ color: CYAN }}>{t.widerrufLink}</a>
                                        {t.widerrufTeil2}
+                                    </Kaestchen>
+                                 )}
+                                 {wunsch !== "free" && (
+                                    <Kaestchen
+                                       id="zustimmung-updates"
+                                       checked={updatesOk}
+                                       onChange={(v) => { setUpdatesOk(v); if (v) setZustimmungFehler(false); }}
+                                    >
+                                       {t.updates}
                                     </Kaestchen>
                                  )}
                               </div>

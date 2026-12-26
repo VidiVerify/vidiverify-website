@@ -1,8 +1,8 @@
 {
    "title": "Terms and Conditions",
    "subtitle": "for the purchase of VidiVerify licenses",
-   "date": "Version: 24.09.2026",
-   "version": "AGB-2026-09-24",
+   "date": "Version: 26.12.2026",
+   "version": "AGB-2026-12-26",
    "notice": "This English version is a convenience translation. Only the German version is legally binding.",
    "sections": [
       {
@@ -75,9 +75,12 @@
       },
       {
          "id": 8,
-         "title": "Rights in case of defects",
+         "title": "Rights in case of defects and updates",
          "paragraphs": [
-            "Consumers have the statutory rights for defects in digital products. In particular, the provider is entitled to remedy a defect first by an update, a bug fix or the provision of a corrected version, where the statutory requirements are met."
+            "Consumers have the statutory rights for defects in digital products. In particular, the provider is entitled to remedy a defect first by an update, a bug fix or the provision of a corrected version, where the statutory requirements are met.",
+            "VidiVerify depends on the operating system and on integrated third-party check tools that are continuously being developed. Program and security updates are therefore provided for a limited time: for a minor version, for example 1.5, until 90 days after the release of the next minor version; for a major version, for example 1.x, until 12 months after the release of the next major version.",
+            "New minor versions within the purchased major version remain free of charge. After these periods the software continues to run and the license remains valid; bug fixes and security fixes for that version are no longer owed.",
+            "Towards consumers, this limitation, which deviates from the statutory requirements, applies only if the consumer was specifically informed of it before making their contractual declaration and expressly and separately agreed to it. Consent is requested in the request form with a separate checkbox. When purchasing through the purchase page, Paddle is the seller; the statutory rights towards Paddle remain unaffected."
          ]
       },
       {

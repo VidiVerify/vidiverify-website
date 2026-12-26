@@ -1,7 +1,7 @@
 {
   "title": "End User License Agreement (EULA)",
   "subtitle": "for the use of VidiVerify",
-  "date": "Version: 24.09.2026",
+  "date": "Version: 26.12.2026",
   "notice": "This English version is a convenience translation. Only the German version is legally binding.",
   "sections": [
     {
@@ -38,6 +38,7 @@
         "Licensing takes the form of a one-time usage fee, not a subscription.",
         "PRO applies to one major version, for example all 1.x releases, and includes all updates as well as the additional features released within that major version. A license covers its program generation and all older ones; it does not unlock a newer generation.",
         "LIFETIME applies across all major versions of the product line.",
+            "Because of the dependency on the operating system and on integrated check tools, program and security updates are provided for a limited time: for a minor version until 90 days after the release of the next one, for a major version until 12 months after the release of the next one. After that the software continues to run and the license remains valid. Statutory consumer rights remain unaffected unless otherwise expressly and separately agreed at the time of purchase.",
         "There is a claim to specific future features, modules or unlocks only if they were expressly promised for the respective license or major version."
       ]
     },

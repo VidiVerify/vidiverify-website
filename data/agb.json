@@ -1,8 +1,8 @@
 {
    "title": "Allgemeine Geschäftsbedingungen",
    "subtitle": "für den Erwerb von VidiVerify-Lizenzen",
-   "date": "Stand: 24.09.2026",
-   "version": "AGB-2026-09-24",
+   "date": "Stand: 26.12.2026",
+   "version": "AGB-2026-12-26",
    "sections": [
       {
          "id": 1,
@@ -74,9 +74,12 @@
       },
       {
          "id": 8,
-         "title": "Mängelrechte",
+         "title": "Mängelrechte und Aktualisierungen",
          "paragraphs": [
-            "Für Verbraucher gelten die gesetzlichen Rechte bei Mängeln digitaler Produkte. Der Anbieter ist insbesondere berechtigt, einen Mangel zunächst durch Aktualisierung, Fehlerbehebung oder Bereitstellung einer korrigierten Version zu beseitigen, soweit die gesetzlichen Voraussetzungen vorliegen."
+            "Für Verbraucher gelten die gesetzlichen Rechte bei Mängeln digitaler Produkte. Der Anbieter ist insbesondere berechtigt, einen Mangel zunächst durch Aktualisierung, Fehlerbehebung oder Bereitstellung einer korrigierten Version zu beseitigen, soweit die gesetzlichen Voraussetzungen vorliegen.",
+            "VidiVerify hängt vom Betriebssystem und von eingebundenen Prüfwerkzeugen Dritter ab, die sich laufend weiterentwickeln. Programm- und Sicherheitsaktualisierungen werden deshalb zeitlich begrenzt bereitgestellt: für eine Unterversion, beispielsweise 1.5, bis 90 Tage nach Erscheinen der nächsten Unterversion; für eine Hauptversion, beispielsweise 1.x, bis 12 Monate nach Erscheinen der nächsten Hauptversion.",
+            "Neue Unterversionen innerhalb der erworbenen Hauptversion bleiben kostenfrei. Nach Ablauf der genannten Zeiträume läuft die Software weiter und die Lizenz bleibt gültig; Fehler- und Sicherheitskorrekturen für diese Version sind nicht mehr geschuldet.",
+            "Gegenüber Verbrauchern gilt diese von den gesetzlichen Anforderungen abweichende Begrenzung nur, wenn der Verbraucher vor Abgabe seiner Vertragserklärung eigens darauf hingewiesen wurde und ihr ausdrücklich und gesondert zugestimmt hat. Die Zustimmung wird im Anfrageformular mit einem eigenen Feld abgefragt. Beim Kauf über die Kaufseite ist Paddle der Verkäufer; die gesetzlichen Rechte gegenüber Paddle bleiben unberührt."
          ]
       },
       {

@@ -90,7 +90,7 @@ const de = {
    datenschutzLink: "Datenschutzerklärung",
 
    agbTeil1: "Ich habe die",
-   agbLink: "AGB einschliesslich der Haftungsbeschränkung in Ziffer 9",
+   agbLink: "AGB einschliesslich der Haftungsbeschränkung in Ziffer 10",
    agbTeil2: " und die",
    agbTeil3: " gelesen und erkenne sie an.",
 
@@ -100,8 +100,15 @@ const de = {
    widerrufLink: "Widerrufsrecht",
    widerrufTeil2: " damit mit Beginn der Bereitstellung verliere.",
 
+   updates:
+      "Ich stimme ausdrücklich zu, dass Programm- und Sicherheitsupdates "
+      + "abweichend von den gesetzlichen Vorgaben zeitlich begrenzt sind: für "
+      + "eine Unterversion (z. B. 1.5) auf 90 Tage nach Erscheinen der nächsten, "
+      + "für eine Hauptversion (z. B. 1.x) auf 12 Monate nach Erscheinen der "
+      + "nächsten.",
+
    zustimmungFehlt:
-      "Bitte beide Erklärungen bestätigen. Ohne sie können wir die Anfrage "
+      "Bitte alle Erklärungen bestätigen. Ohne sie können wir die Anfrage "
       + "nicht bearbeiten.",
 
    unverbindlichFett: "Anfrage unverbindlich.",
@@ -226,7 +233,7 @@ const en: typeof de = {
    datenschutzLink: "privacy policy",
 
    agbTeil1: "I have read and accept the",
-   agbLink: "terms and conditions, including the limitation of liability in clause 9",
+   agbLink: "terms and conditions, including the limitation of liability in clause 10",
    agbTeil2: " and the",
    agbTeil3: ".",
 
@@ -236,8 +243,14 @@ const en: typeof de = {
    widerrufLink: "right of withdrawal",
    widerrufTeil2: " as soon as provision begins.",
 
+   updates:
+      "I expressly agree that, deviating from the statutory requirements, "
+      + "program and security updates are limited in time: for a minor version "
+      + "(e.g. 1.5) to 90 days after the release of the next one, for a major "
+      + "version (e.g. 1.x) to 12 months after the release of the next one.",
+
    zustimmungFehlt:
-      "Please confirm both statements. Without them we cannot process the request.",
+      "Please confirm all statements. Without them we cannot process the request.",
 
    unverbindlichFett: "This request is not binding.",
    unverbindlichText:
