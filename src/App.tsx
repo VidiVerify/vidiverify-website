@@ -61,7 +61,10 @@ const App = () => {
    const [eulaOpen, setEulaOpen] = useState(() => window.location.hash === "#eula");
    const [datenschutzOpen, setDatenschutzOpen] = useState(() => window.location.hash === "#datenschutz");
    const [impressumOpen, setImpressumOpen] = useState(() => window.location.hash === "#impressum");
-   const [agbOpen, setAgbOpen] = useState(() => window.location.hash === "#agb");
+   // `#agb-8` öffnet die AGB bei Ziffer 8, etwa aus dem Häkchen zur Updatedauer.
+   const [agbOpen, setAgbOpen] = useState(() => /^#agb(-\d+)?$/.test(window.location.hash));
+   const [agbZiel, setAgbZiel] = useState(() =>
+      Number(/^#agb-(\d+)$/.exec(window.location.hash)?.[1] ?? 0));
    const [widerrufOpen, setWiderrufOpen] = useState(() => window.location.hash === "#widerruf");
    // Die FAQ. `#faq-<slug>` öffnet sie mit dieser Frage aufgeklappt - so lässt
    // sich aus einer Support-Email auf genau eine Antwort verweisen.
@@ -114,7 +117,8 @@ const App = () => {
       // sobald er das Fenster schliesst.
       // `faq-<slug>` ist kein Anker der Seite, sondern eine Frage im Fenster.
       const zielAnker = (hash === "lizenz-anfrage" || hash === "pro") ? "preise"
-         : hash.startsWith("faq-") ? "faq" : hash;
+         : hash.startsWith("faq-") ? "faq"
+         : /^agb-\d+$/.test(hash) ? "agb" : hash;
       if (zielAnker && (!modalHashes.includes(zielAnker) || zielAnker === "preise")) {
          const deadline = Date.now() + 4000;
          const tryScroll = () => {
@@ -139,7 +143,9 @@ const App = () => {
          if (href === "#eula") { e.preventDefault(); setEulaOpen(true); }
          if (href === "#datenschutz") { e.preventDefault(); setDatenschutzOpen(true); }
          if (href === "#impressum") { e.preventDefault(); setImpressumOpen(true); }
-         if (href === "#agb") { e.preventDefault(); setAgbOpen(true); }
+         if (href && /^#agb(-\d+)?$/.test(href)) {
+            e.preventDefault(); setAgbZiel(Number(href.slice(5))); setAgbOpen(true);
+         }
          if (href === "#widerruf") { e.preventDefault(); setWiderrufOpen(true); }
          if (href && /^#faq(-|$)/.test(href)) { e.preventDefault(); setFaqZiel(href.slice(5)); setFaqOpen(true); }
          if (href === "#lizenz-anfrage") { e.preventDefault(); setAnfrageOpen(true); }
@@ -185,7 +191,7 @@ const App = () => {
                               onClose={() => setDatenschutzOpen(false)} />
             <ImpressumModal open={impressumOpen}
                             onClose={() => setImpressumOpen(false)} />
-            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} />
+            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} ziel={agbZiel} />
             <WiderrufModal open={widerrufOpen}
                            onClose={() => setWiderrufOpen(false)} />
             <FaqModal open={faqOpen} ziel={faqZiel} onClose={() => setFaqOpen(false)} />
@@ -209,7 +215,7 @@ const App = () => {
                               onClose={() => setDatenschutzOpen(false)} />
             <ImpressumModal open={impressumOpen}
                             onClose={() => setImpressumOpen(false)} />
-            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} />
+            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} ziel={agbZiel} />
             <WiderrufModal open={widerrufOpen}
                            onClose={() => setWiderrufOpen(false)} />
             <FaqModal open={faqOpen} ziel={faqZiel} onClose={() => setFaqOpen(false)} />
@@ -281,7 +287,7 @@ const App = () => {
             <EulaModal open={eulaOpen} onClose={() => setEulaOpen(false)} />
             <DatenschutzModal open={datenschutzOpen} onClose={() => setDatenschutzOpen(false)} />
             <ImpressumModal open={impressumOpen} onClose={() => setImpressumOpen(false)} />
-            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} />
+            <AgbModal open={agbOpen} onClose={() => setAgbOpen(false)} ziel={agbZiel} />
             <WiderrufModal open={widerrufOpen} onClose={() => setWiderrufOpen(false)} />
             <FaqModal open={faqOpen} ziel={faqZiel} onClose={() => setFaqOpen(false)} />
             <LizenzAnfrageModal open={anfrageOpen} onClose={() => setAnfrageOpen(false)} />

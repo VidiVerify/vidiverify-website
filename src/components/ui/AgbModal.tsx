@@ -17,9 +17,11 @@ import agbEn from "../../../data/agb.en.json";
 interface Props {
    open: boolean;
    onClose: () => void;
+   /** Ziffer, bei der das Fenster aufgeht (`#agb-8`). 0 = von vorn. */
+   ziel?: number;
 }
 
-const AgbModal = ({ open, onClose }: Props) => {
+const AgbModal = ({ open, onClose, ziel }: Props) => {
    const { i18n } = useTranslation();
    const deutsch = (i18n.language || "de").toLowerCase().startsWith("de");
    return (
@@ -30,6 +32,7 @@ const AgbModal = ({ open, onClose }: Props) => {
          Icon={FileText}
          kennung="agb"
          inhalt
+         ziel={ziel}
       />
    );
 };

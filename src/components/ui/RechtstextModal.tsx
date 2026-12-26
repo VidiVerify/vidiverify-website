@@ -57,9 +57,11 @@ interface Props {
     * Texte (AGB, EULA). Die Widerrufsbelehrung mit fünf Abschnitten braucht
     * es nicht. */
    inhalt?: boolean;
+   /** Abschnitt, bei dem das Fenster aufgeht. Ohne Angabe von vorn. */
+   ziel?: number;
 }
 
-const RechtstextModal = ({ open, onClose, daten, Icon, kennung, inhalt }: Props) => {
+const RechtstextModal = ({ open, onClose, daten, Icon, kennung, inhalt, ziel }: Props) => {
    const { t } = useTranslation();
    const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -68,8 +70,12 @@ const RechtstextModal = ({ open, onClose, daten, Icon, kennung, inhalt }: Props)
    useFensterStapel(open, onClose);
 
    useEffect(() => {
-      if (open && scrollRef.current) scrollRef.current.scrollTop = 0;
-   }, [open]);
+      const box = scrollRef.current;
+      if (!open || !box) return;
+      const abschnitt = ziel
+         ? box.querySelector<HTMLElement>(`#${abschnittId(ziel)}`) : null;
+      box.scrollTop = abschnitt ? abschnitt.offsetTop - 16 : 0;
+   }, [open, ziel]);
 
    return (
       <AnimatePresence>

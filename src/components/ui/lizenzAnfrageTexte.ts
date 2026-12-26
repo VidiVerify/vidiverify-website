@@ -105,7 +105,8 @@ const de = {
       + "abweichend von den gesetzlichen Vorgaben zeitlich begrenzt sind: für "
       + "eine Unterversion (zum Beispiel 1.5) auf 90 Tage nach Erscheinen der "
       + "nächsten, für eine Hauptversion (zum Beispiel 1.x) auf 12 Monate nach "
-      + "Erscheinen der nächsten.",
+      + "Erscheinen der nächsten. Näheres steht in den",
+   updatesLink: "AGB, Ziffer 8 „Aktualisierungen“",
 
    zustimmungFehlt:
       "Bitte alle Erklärungen bestätigen. Ohne sie können wir die Anfrage "
@@ -248,7 +249,8 @@ const en: typeof de = {
       + "program and security updates are limited in time: for a minor version "
       + "(for example 1.5) to 90 days after the release of the next one, for a "
       + "major version (for example 1.x) to 12 months after the release of the "
-      + "next one.",
+      + "next one. Details are set out in the",
+   updatesLink: "terms and conditions, clause 8 “Updates”",
 
    zustimmungFehlt:
       "Please confirm all statements. Without them we cannot process the request.",

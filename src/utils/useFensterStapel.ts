@@ -16,11 +16,17 @@
  * trifft nur den obersten, und das Scrollen wird erst freigegeben, wenn der
  * Stapel leer ist.
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const stapel: symbol[] = [];
 
 export function useFensterStapel(open: boolean, onClose: () => void) {
+   // Die Aufrufer reichen `onClose` bei jedem Zeichnen neu herein. Hinge der
+   // Stapel daran, trüge sich ein darunter liegendes Fenster erneut und damit
+   // obenauf ein, und Escape schlösse das falsche.
+   const schliessen = useRef(onClose);
+   useEffect(() => { schliessen.current = onClose; }, [onClose]);
+
    useEffect(() => {
       if (!open) return;
 
@@ -33,7 +39,7 @@ export function useFensterStapel(open: boolean, onClose: () => void) {
          // liegt, darf sich nicht mit schliessen.
          if (e.key === "Escape" && stapel[stapel.length - 1] === ich) {
             e.stopPropagation();
-            onClose();
+            schliessen.current();
          }
       };
       window.addEventListener("keydown", onKey);
@@ -44,7 +50,7 @@ export function useFensterStapel(open: boolean, onClose: () => void) {
          if (i >= 0) stapel.splice(i, 1);
          if (stapel.length === 0) document.body.style.overflow = "";
       };
-   }, [open, onClose]);
+   }, [open]);
 }
 
 export default useFensterStapel;

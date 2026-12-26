@@ -1282,7 +1282,8 @@ const LizenzAnfrageModal = ({ open, onClose }: Props) => {
                                        checked={updatesOk}
                                        onChange={(v) => { setUpdatesOk(v); if (v) setZustimmungFehler(false); }}
                                     >
-                                       {t.updates}
+                                       {t.updates}{" "}
+                                       <a href="#agb-8" style={{ color: CYAN }}>{t.updatesLink}</a>.
                                     </Kaestchen>
                                  )}
                                  {wunsch !== "free" && (
