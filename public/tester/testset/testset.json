@@ -14,7 +14,8 @@
       "sha256": "f5351cfb56bcb7db11bc71cf9b9df4101fbc2b0863bf9d69b4328cd034a6a454",
       "size": 2910237,
       "soll_ampel": "gelb",
-      "hinweis": "HEVC/MKV mit DTS-Anomalie - Diagnose meldet Auffälligkeit (neutraler Gelb-Fall)"
+      "soll_ampel_ab_151": "gruen",
+      "hinweis": "HEVC/MKV mit B-Frames, intakt - bis 1.5.0 fälschlich gelb (DTS-Fehlalarm), ab 1.5.1 grün"
     },
     {
       "name": "03_warn_decode.mp4",
