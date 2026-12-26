@@ -64,7 +64,7 @@
       "sharp": "^0.35.5",
       "typescript": "^5.9.3",
       "typescript-eslint": "^8.72.1",
-      "vite": "^7.3.7",
+      "vite": "^7.3.8",
       "vitest": "^4.1.12"
    },
    "engines": {
@@ -86,6 +86,7 @@
          "puppeteer"
       ],
       "overrides": {
+         "cross-spawn": "^7.1.0",
          "@isaacs/brace-expansion": ">=5.0.1",
          "minimatch": ">=10.2.3",
          "js-yaml": ">=4.1.1",
