@@ -86,8 +86,8 @@ const App = () => {
    const [zahlenOffen] = useState(() => window.location.hash === "#zahlen");
    /* Die Musikseite (vidiverify.de/music). Sie kommt über die Weiterleitung
     * in `public/music/index.html`, die zuvor die Album-Vorschau für Facebook
-    * ausgeliefert hat. */
-   const [musicOffen] = useState(() => window.location.hash === "#music");
+    * ausgeliefert hat. `#music-001` meint ein bestimmtes Album. */
+   const [musicOffen] = useState(() => /^#music(-\d{3})?$/.test(window.location.hash));
 
    /* Gerätekennung und Version aus der Adresse nehmen, sobald sie gelesen sind.
     *

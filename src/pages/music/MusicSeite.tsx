@@ -1,7 +1,7 @@
 /**
  * Die Musikseite: vidiverify.de/music.
  *
- * **Wozu.** Das Album „Feel The Sound - VOL. 001" ist Werbung mit
+ * **Wozu.** Die Alben der Reihe „Feel The Sound" sind Werbung mit
  * Augenzwinkern. Ein nackter ZIP-Link auf Facebook startet am Handy einen
  * Download von 57 MB, den kaum jemand anklickt. Hier kann man erst
  * reinhören, dann laden - und landet nebenbei auf unserer Website.
@@ -9,71 +9,58 @@
  * **Wie es ankommt.** `public/music/index.html` trägt die Vorschau für
  * Facebook (Cover, Titel) und leitet auf `/#music` um; `App.tsx` zeigt dann
  * diese Seite für sich, wie die Zahlungsseite. Die Adresse wird gleich danach
- * wieder auf `/music` gesetzt, damit ein weitergeteilter Link die
- * Album-Vorschau trägt und nicht die der Startseite.
+ * auf `/music/vol-NNN` gesetzt, damit ein weitergeteilter Link die Vorschau
+ * genau dieses Albums trägt und nicht die der Startseite. `/music` zeigt das
+ * neueste Album, `/music/vol-001` (`#music-001`) ein bestimmtes.
  *
- * **Die Dateien.** Zum Hören liegen unter `public/music/vol-001/` die
+ * **Mehrere Alben.** Sie stehen in `alben.ts`; ausgewählt wird in der
+ * `Plattenkiste`. Das GEZEIGTE Album (`album`) und der LAUFENDE Track (`lauf`)
+ * sind getrennt: Blättern unterbricht die Musik nicht.
+ *
+ * **Die Dateien.** Zum Hören liegen unter `public/music/vol-NNN/` die
  * Originale mit unveränderter Tonspur und allen Tags; nur das eingebettete
  * Cover ist ein 600er-JPEG statt des 2,3-MB-PNG. Auf derselben Domain, damit
  * die Spektralanzeige (Web Audio) ohne CORS-Freigabe arbeitet. Das Album in
  * voller Qualität liegt als ZIP im Release des Repos `vidiverify-music`.
- * Die Wellenformen sind beim Aufbereiten vorberechnet (`vol001.json`), die
+ * Die Wellenformen sind beim Aufbereiten vorberechnet (`volNNN.json`), die
  * Seite muss keine MP3 laden, um sie zu zeichnen.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-   Check, Disc3, Download, Pause, Play, Share2, SkipBack, SkipForward,
+   Check, Disc3, Download, FileText, Pause, Play, Share2, SkipBack, SkipForward,
    Volume2, VolumeX,
 } from "lucide-react";
 import { TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY } from "@/constants/theme";
 import { spracheAus } from "@components/ui/proKaufTexte";
-import TRACKS from "./vol001.json";
+import { ALBEN, albumAusHash, coverVon, verlaufVon, type Album } from "./alben";
+import Palmen from "./Palmen";
+import Plattenkiste from "./Plattenkiste";
 
-interface Track {
-   nr: string;
-   titel: string;
-   dauer: number;
-   genre: string;
-   datei: string;
-   wellen: number[];
+/** Die Farben des Albums als CSS-Variablen; Hintergrund, Glas und Schrift
+ *  bleiben die der Website. */
+function farbVariablen(a: Album): React.CSSProperties {
+   const [a1, a2, a3, akzent] = a.farben;
+   return {
+      "--a1": a1, "--a2": a2, "--a3": a3, "--akzent": akzent,
+      "--verlauf": verlaufVon(a),
+   } as React.CSSProperties;
 }
-
-const LISTE = TRACKS as Track[];
-const ZIP_URL =
-   "https://github.com/VidiVerify/vidiverify-music/releases/download/vol-001/"
-   + "VidiVerify-Feel-The-Sound-VOL-001.zip";
-const COVER = "/music/vol-001/cover.jpg";
-const COVER_WEBP = "/music/vol-001/cover.webp";
-const SEITE = "https://vidiverify.de/music";
-
-/* Die Farben des Covers: Magenta über Violett nach Blau. Sie kommen nur auf
- * dieser Seite vor und tragen den Disco-Ton; Hintergrund, Glas und Schrift
- * bleiben die der Website. */
-const PINK = "#ff3ea5";
-const VIOLETT = "#9b5cff";
-const BLAU = "#3fb6ff";
-const VERLAUF = `linear-gradient(90deg, ${PINK}, ${VIOLETT} 55%, ${BLAU})`;
-
-const GESAMT = LISTE.reduce((s, t) => s + t.dauer, 0);
 
 const TEXTE = {
    de: {
       praesentiert: "VidiVerify Signal Records präsentiert",
-      untertitel: "Die Features. Der Soundtrack.",
       art: "Digitales Album",
       tracks: "Tracks",
-      sprachen: "Deutsch & Englisch",
-      erschienen: "Erschienen 02.10.2026",
       abspielen: "Album abspielen",
       pause: "Pause",
       laden: "Album herunterladen",
-      ladenHinweis: "ZIP · 57 MB · 10 MP3s, Cover und Titelliste",
+      ladenHinweis: (mb: number, n: number) => `ZIP · ${mb} MB · ${n} MP3s, Cover und Titelliste`,
       teilen: "Teilen",
       kopiert: "Link kopiert",
       titelliste: "Titelliste",
       spalteTitel: "Titel",
-      spalteGenre: "Genre",
+      spalteSprache: "Sprache",
       spalteDauer: "Länge",
       trackLaden: "Diesen Track als MP3 laden",
       spielen: "Abspielen",
@@ -89,30 +76,37 @@ const TEXTE = {
          + "Software gebaut.",
       software: "Zu VidiVerify",
       credits: "Credits",
-      komposition: "Komposition",
+      komposition: "Idee & Umsetzung",
       produktion: "Produktion",
       label: "Label",
       format: "Format",
-      formatWert: "Digitales Album · 10 Tracks · MP3",
+      formatWert: (n: number) => `Digitales Album · ${n} Tracks · MP3`,
+      genre: "Genre",
+      albumwahl: "Album wählen",
+      zeigen: "Hervorziehen:",
+      songtext: "Songtext",
+      sprachname: {
+         de: "Deutsch", en: "Englisch", pt: "Portugiesisch", es: "Spanisch",
+         fr: "Französisch", ru: "Russisch", zh: "Chinesisch", hi: "Hindi",
+      } as Record<string, string>,
+      kiHinweis:
+         "Idee, Prompts und Produktion: VidiVerify Studios Gera. Songtexte, "
+         + "Komposition, Übersetzungen und Cover mit Gemini, ChatGPT und AI Song Maker.",
       leer: "Wähle einen Track",
-      teilenText: "FEEL THE SOUND - VOL. 001: der Soundtrack zu VidiVerify.",
    },
    en: {
       praesentiert: "VidiVerify Signal Records presents",
-      untertitel: "The features. The soundtrack.",
       art: "Digital album",
       tracks: "tracks",
-      sprachen: "German & English",
-      erschienen: "Released 2 Oct 2026",
       abspielen: "Play album",
       pause: "Pause",
       laden: "Download album",
-      ladenHinweis: "ZIP · 57 MB · 10 MP3s, cover and track list",
+      ladenHinweis: (mb: number, n: number) => `ZIP · ${mb} MB · ${n} MP3s, cover and track list`,
       teilen: "Share",
       kopiert: "Link copied",
       titelliste: "Track list",
       spalteTitel: "Title",
-      spalteGenre: "Genre",
+      spalteSprache: "Language",
       spalteDauer: "Time",
       trackLaden: "Download this track as MP3",
       spielen: "Play",
@@ -127,13 +121,23 @@ const TEXTE = {
          + "tidy media library: that is what we built the software for.",
       software: "Discover VidiVerify",
       credits: "Credits",
-      komposition: "Composition",
+      komposition: "Idea & concept",
       produktion: "Production",
       label: "Label",
       format: "Format",
-      formatWert: "Digital album · 10 tracks · MP3",
+      formatWert: (n: number) => `Digital album · ${n} tracks · MP3`,
+      genre: "Genre",
+      albumwahl: "Choose album",
+      zeigen: "Pull out:",
+      songtext: "Lyrics",
+      sprachname: {
+         de: "German", en: "English", pt: "Portuguese", es: "Spanish",
+         fr: "French", ru: "Russian", zh: "Chinese", hi: "Hindi",
+      } as Record<string, string>,
+      kiHinweis:
+         "Idea, prompts and production: VidiVerify Studios Gera. Lyrics, "
+         + "composition, translations and cover with Gemini, ChatGPT and AI Song Maker.",
       leer: "Pick a track",
-      teilenText: "FEEL THE SOUND - VOL. 001: the soundtrack to VidiVerify.",
    },
 };
 
@@ -211,9 +215,9 @@ function WelleZeichnung({ werte, anteil, aktiv, hoehe, label, onSprung, id }: We
       >
          <defs>
             <linearGradient id={`vvm-g-${id}`} x1="0" x2="1" y1="0" y2="0">
-               <stop offset="0%" stopColor={PINK} />
-               <stop offset="55%" stopColor={VIOLETT} />
-               <stop offset="100%" stopColor={BLAU} />
+               <stop offset="0%" style={{ stopColor: "var(--a1)" }} />
+               <stop offset="55%" style={{ stopColor: "var(--a2)" }} />
+               <stop offset="100%" style={{ stopColor: "var(--a3)" }} />
             </linearGradient>
             <clipPath id={`vvm-c-${id}`}>
                <rect x={0} y={0} width={breite * anteil} height={hoehe} />
@@ -246,7 +250,9 @@ const Welle = memo(WelleZeichnung, (a, b) =>
 /* ===== Spektralanzeige ===== */
 
 /** Live-Balken aus dem laufenden Ton. Ruht, solange nichts spielt. */
-function Spektrum({ analyser, laeuft }: { analyser: AnalyserNode | null; laeuft: boolean }) {
+function Spektrum({ analyser, laeuft, farben }: {
+   analyser: AnalyserNode | null; laeuft: boolean; farben: Album["farben"];
+}) {
    const ref = useRef<HTMLCanvasElement>(null);
    useEffect(() => {
       const c = ref.current;
@@ -261,9 +267,9 @@ function Spektrum({ analyser, laeuft }: { analyser: AnalyserNode | null; laeuft:
          ctx.clearRect(0, 0, w, h);
          analyser.getByteFrequencyData(daten);
          const verlauf = ctx.createLinearGradient(0, h, 0, 0);
-         verlauf.addColorStop(0, PINK);
-         verlauf.addColorStop(0.6, VIOLETT);
-         verlauf.addColorStop(1, BLAU);
+         verlauf.addColorStop(0, farben[0]);
+         verlauf.addColorStop(0.6, farben[1]);
+         verlauf.addColorStop(1, farben[2]);
          ctx.fillStyle = verlauf;
          const bw = w / BALKEN;
          for (let i = 0; i < BALKEN; i++) {
@@ -280,7 +286,7 @@ function Spektrum({ analyser, laeuft }: { analyser: AnalyserNode | null; laeuft:
       };
       malen();
       return () => cancelAnimationFrame(rahmen);
-   }, [analyser, laeuft]);
+   }, [analyser, laeuft, farben]);
    return <canvas ref={ref} width={140} height={36} aria-hidden="true"
                   style={{ width: 140, height: 36, opacity: laeuft ? 1 : 0.35 }} />;
 }
@@ -289,10 +295,13 @@ function Spektrum({ analyser, laeuft }: { analyser: AnalyserNode | null; laeuft:
 
 export default function MusicSeite() {
    const { i18n } = useTranslation();
-   const t = TEXTE[spracheAus(i18n.language)];
+   const spr = spracheAus(i18n.language);
+   const t = TEXTE[spr];
 
    const audio = useRef<HTMLAudioElement>(null);
-   const [aktuell, setAktuell] = useState<number | null>(null);
+   const [album, setAlbum] = useState(() => albumAusHash(window.location.hash));
+   const [lauf, setLauf] = useState<{ album: number; i: number } | null>(null);
+   const [offenerText, setOffenerText] = useState<string | null>(null);
    const [laeuft, setLaeuft] = useState(false);
    const [pos, setPos] = useState(0);
    const [laenge, setLaenge] = useState(0);
@@ -302,18 +311,31 @@ export default function MusicSeite() {
    const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
    const tonKette = useRef<AudioContext | null>(null);
 
-   /* Die Adresse zurück auf `/music`. Die Weiterleitung aus
-    * `public/music/index.html` kommt mit `/#music` an; wer DIESE Adresse
-    * teilt, bekäme in Facebook die Vorschau der Startseite. */
+   const gezeigt = ALBEN[album];
+   const laufend = lauf ? ALBEN[lauf.album] : gezeigt;
+   const hierLauf = lauf?.album === album ? lauf.i : null;
+
+   /* Die Adresse auf das gezeigte Album. Die Weiterleitungen aus
+    * `public/music/` kommen mit `/#music` an; wer DIESE Adresse teilt, bekäme
+    * in Facebook die Vorschau der Startseite. */
    useEffect(() => {
-      if (window.location.hash === "#music") {
-         history.replaceState(null, "", "/music" + window.location.search);
-      }
+      history.replaceState(null, "", `/music/vol-${gezeigt.nr}` + window.location.search);
+      document.title = `FEEL THE SOUND - VOL. ${gezeigt.nr} | VidiVerify`;
+   }, [gezeigt]);
+   useEffect(() => {
       const alt = document.title;
-      document.title = "FEEL THE SOUND - VOL. 001 | VidiVerify";
       window.scrollTo(0, 0);
       return () => { document.title = alt; };
    }, []);
+
+   const waehle = useCallback((a: number) => {
+      setAlbum(a);
+      setOffenerText(null);
+      zaehlen(`music/album/${ALBEN[a].nr}`);
+   }, []);
+   const blaettern = useCallback((schritt: number) => {
+      waehle((album + schritt + ALBEN.length) % ALBEN.length);
+   }, [album, waehle]);
 
    /* Web Audio erst beim ersten Abspielen: Browser lassen einen
     * AudioContext ohne Nutzeraktion nicht anlaufen. Schlägt es fehl, spielt
@@ -350,53 +372,57 @@ export default function MusicSeite() {
       }
    }, []);
 
-   const spiele = useCallback((i: number) => {
+   const spiele = useCallback((a: number, i: number) => {
       const el = audio.current;
       if (!el) return;
       tonAnschliessen();
-      if (aktuell === i) {
+      if (lauf?.album === a && lauf.i === i) {
          if (el.paused) void el.play(); else el.pause();
          return;
       }
-      setAktuell(i);
+      const tr = ALBEN[a].tracks[i];
+      setLauf({ album: a, i });
       setPos(0);
-      setLaenge(LISTE[i].dauer);
-      el.src = LISTE[i].datei;
+      setLaenge(tr.dauer);
+      el.src = tr.datei;
       void el.play().catch(() => setLaeuft(false));
-      zaehlen(`music/play/${LISTE[i].nr}`);
-   }, [aktuell, tonAnschliessen]);
+      zaehlen(`${ALBEN[a].zaehlung}/play/${tr.nr}`);
+   }, [lauf, tonAnschliessen]);
 
+   /** Der grosse Knopf gilt dem GEZEIGTEN Album. */
+   const albumUmschalten = useCallback(
+      () => spiele(album, hierLauf ?? 0), [album, hierLauf, spiele]);
+
+   /** Player-Leiste und Leertaste gelten dem, was läuft. */
    const umschalten = useCallback(() => {
-      if (aktuell === null) { spiele(0); return; }
-      spiele(aktuell);
-   }, [aktuell, spiele]);
+      if (lauf) spiele(lauf.album, lauf.i); else albumUmschalten();
+   }, [lauf, spiele, albumUmschalten]);
 
    const naechster = useCallback(() => {
-      if (aktuell === null) return;
-      if (aktuell < LISTE.length - 1) spiele(aktuell + 1);
-   }, [aktuell, spiele]);
+      if (lauf && lauf.i < ALBEN[lauf.album].tracks.length - 1) spiele(lauf.album, lauf.i + 1);
+   }, [lauf, spiele]);
 
    const voriger = useCallback(() => {
       const el = audio.current;
-      if (aktuell === null || !el) return;
+      if (!lauf || !el) return;
       // Wie jeder Player: erst an den Anfang, beim zweiten Druck zurück.
-      if (el.currentTime > 3 || aktuell === 0) { el.currentTime = 0; return; }
-      spiele(aktuell - 1);
-   }, [aktuell, spiele]);
+      if (el.currentTime > 3 || lauf.i === 0) { el.currentTime = 0; return; }
+      spiele(lauf.album, lauf.i - 1);
+   }, [lauf, spiele]);
 
-   const springe = useCallback((i: number, anteil: number) => {
+   const springe = useCallback((a: number, i: number, anteil: number) => {
       const el = audio.current;
       if (!el) return;
-      if (aktuell !== i) {
-         spiele(i);
-         const ziel = anteil * LISTE[i].dauer;
-         const nachLaden = () => { el.currentTime = ziel; el.removeEventListener("loadedmetadata", nachLaden); };
-         el.addEventListener("loadedmetadata", nachLaden);
+      const { dauer } = ALBEN[a].tracks[i];
+      if (lauf?.album !== a || lauf.i !== i) {
+         spiele(a, i);
+         el.addEventListener("loadedmetadata",
+            () => { el.currentTime = anteil * dauer; }, { once: true });
          return;
       }
-      el.currentTime = anteil * (el.duration || LISTE[i].dauer);
+      el.currentTime = anteil * (el.duration || dauer);
       setPos(el.currentTime);
-   }, [aktuell, spiele]);
+   }, [lauf, spiele]);
 
    // Für die Wellenformen, die nicht bei jedem Rendern neu zeichnen (`Welle`).
    const springeRef = useRef(springe);
@@ -427,12 +453,12 @@ export default function MusicSeite() {
       const el = audio.current;
       if (!el) return;
       const ende = () => {
-         if (aktuell !== null && aktuell < LISTE.length - 1) spiele(aktuell + 1);
+         if (lauf && lauf.i < ALBEN[lauf.album].tracks.length - 1) naechster();
          else setLaeuft(false);
       };
       el.addEventListener("ended", ende);
       return () => el.removeEventListener("ended", ende);
-   }, [aktuell, spiele]);
+   }, [lauf, naechster]);
 
    useEffect(() => {
       if (audio.current) audio.current.volume = stumm ? 0 : lautstaerke;
@@ -441,54 +467,66 @@ export default function MusicSeite() {
    /* Sperrbildschirm und Kopfhörertasten am Handy: Titel, Cover und
     * Vor/Zurück wie bei einer Musik-App. */
    useEffect(() => {
-      if (!("mediaSession" in navigator) || aktuell === null) return;
-      const tr = LISTE[aktuell];
+      if (!("mediaSession" in navigator) || !lauf) return;
+      const al = ALBEN[lauf.album];
+      const tr = al.tracks[lauf.i];
       navigator.mediaSession.metadata = new MediaMetadata({
          title: tr.titel,
          artist: "VidiVerify",
-         album: "Feel The Sound - Vol. 001",
-         artwork: [{ src: COVER, sizes: "900x900", type: "image/jpeg" }],
+         album: `Feel The Sound - Vol. ${al.nr}`,
+         artwork: [{ src: coverVon(al), sizes: "900x900", type: "image/jpeg" }],
       });
       navigator.mediaSession.setActionHandler("play", () => void audio.current?.play());
       navigator.mediaSession.setActionHandler("pause", () => audio.current?.pause());
       navigator.mediaSession.setActionHandler("nexttrack", naechster);
       navigator.mediaSession.setActionHandler("previoustrack", voriger);
-   }, [aktuell, naechster, voriger]);
+   }, [lauf, naechster, voriger]);
 
-   // Leertaste spielt und pausiert, ausser in Eingabefeldern und auf Knöpfen.
+   // Leertaste spielt und pausiert, Pfeile blättern durch die Alben - ausser in
+   // Eingabefeldern, auf Reglern und (nur die Leertaste) auf Knöpfen.
    useEffect(() => {
       const taste = (e: KeyboardEvent) => {
-         if (e.code !== "Space") return;
          const z = e.target as HTMLElement;
+         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
+                || z.closest("input, textarea, [role=slider], [role=dialog], [contenteditable]")) return;
+            e.preventDefault();
+            blaettern(e.key === "ArrowRight" ? 1 : -1);
+            return;
+         }
+         if (e.code !== "Space") return;
          if (z.closest("input, textarea, button, a, [role=slider], [contenteditable]")) return;
          e.preventDefault();
          umschalten();
       };
       window.addEventListener("keydown", taste);
       return () => window.removeEventListener("keydown", taste);
-   }, [umschalten]);
+   }, [umschalten, blaettern]);
 
    useEffect(() => () => { void tonKette.current?.close(); }, []);
 
    const teilen = async () => {
-      zaehlen("music/share");
-      const daten = { title: "FEEL THE SOUND - VOL. 001", text: t.teilenText, url: SEITE };
+      zaehlen(`${gezeigt.zaehlung}/share`);
+      const url = `https://vidiverify.de/music/vol-${gezeigt.nr}`;
+      const daten = { title: `FEEL THE SOUND - VOL. ${gezeigt.nr}`, text: gezeigt.teilen[spr], url };
       try {
          if (navigator.share) { await navigator.share(daten); return; }
       } catch { return; /* abgebrochen */ }
       try {
-         await navigator.clipboard.writeText(SEITE);
+         await navigator.clipboard.writeText(url);
          setKopiert(true);
          setTimeout(() => setKopiert(false), 2200);
       } catch { /* kein Zugriff */ }
    };
 
-   const track = aktuell !== null ? LISTE[aktuell] : null;
+   const track = lauf ? laufend.tracks[lauf.i] : null;
    const anteil = track && laenge ? Math.min(1, pos / laenge) : 0;
-   const gesamtMin = useMemo(() => Math.round(GESAMT / 60), []);
+   const gesamtMin = useMemo(
+      () => Math.round(gezeigt.tracks.reduce((s, tr) => s + tr.dauer, 0) / 60), [gezeigt]);
+   const spieltHier = laeuft && hierLauf !== null;
 
    return (
-      <main className="vvm">
+      <main className="vvm" style={farbVariablen(gezeigt)}>
          <style>{CSS}</style>
          {/* Musik ohne Sprechtext: Untertitel gibt es nicht. Die Titel
              stehen in der Liste und in der Player-Leiste. */}
@@ -497,44 +535,52 @@ export default function MusicSeite() {
 
          {/* ===== Kopf ===== */}
          <section className="vvm-kopf">
-            <div className="vvm-kopf-bild" aria-hidden="true" />
+            {ALBEN.map((a, i) => (
+               <div key={a.nr} aria-hidden="true"
+                    className={`vvm-kopf-bild ${a.szene} ${i === album ? "an" : ""}`}>
+                  {a.szene === "karibik" && <Palmen />}
+               </div>
+            ))}
             <div className="vvm-kopf-schleier" aria-hidden="true" />
             <div className="vvm-rahmen vvm-kopf-inhalt">
-               <div className={`vvm-platte ${laeuft ? "dreht" : ""}`}>
-                  <div className="vvm-vinyl" aria-hidden="true">
-                     <div className="vvm-vinyl-label" style={{ backgroundImage: `url(${COVER})` }} />
+               <div className="vvm-platte">
+                  <Plattenkiste album={album} dreht={spieltHier} onWahl={waehle}
+                                blaettern={blaettern} zeigen={t.zeigen} />
+                  <div className="vvm-reiter" role="group" aria-label={t.albumwahl}>
+                     {[...ALBEN.keys()].reverse().map((i) => (
+                        <button key={ALBEN[i].nr} type="button" aria-pressed={i === album}
+                                aria-label={`VOL. ${ALBEN[i].nr}`} onClick={() => waehle(i)}>
+                           {ALBEN[i].nr}
+                        </button>
+                     ))}
                   </div>
-                  <picture>
-                     <source srcSet={COVER_WEBP} type="image/webp" />
-                     <img src={COVER} width={900} height={900} className="vvm-cover"
-                          alt="Cover: FEEL THE SOUND - VOL. 001, VidiVerify" />
-                  </picture>
                </div>
 
-               <div className="vvm-info">
+               <div className="vvm-info" key={gezeigt.nr}>
                   <p className="vvm-kicker">{t.praesentiert}</p>
                   <h1 className="vvm-titel">
                      <span>FEEL THE</span> <span className="vvm-verlauf">SOUND</span>
                   </h1>
-                  <p className="vvm-vol">VOL. 001 <span>·</span> {t.untertitel}</p>
+                  {gezeigt.name && <p className="vvm-albumname">{gezeigt.name}</p>}
+                  <p className="vvm-vol">VOL. {gezeigt.nr} <span>·</span> {gezeigt.untertitel[spr]}</p>
                   <ul className="vvm-chips">
                      <li><Disc3 size={13} /> {t.art}</li>
-                     <li>10 {t.tracks} · {gesamtMin} Min</li>
-                     <li>{t.sprachen}</li>
-                     <li>Pop</li>
-                     <li>{t.erschienen}</li>
+                     <li>{gezeigt.tracks.length} {t.tracks} · {gesamtMin} Min</li>
+                     <li>{gezeigt.sprachen[spr]}</li>
+                     <li>{gezeigt.genre}</li>
+                     <li>{gezeigt.erschienen[spr]}</li>
                   </ul>
                   <div className="vvm-knoepfe">
-                     <button type="button" className="vvm-knopf vvm-knopf-haupt" onClick={umschalten}>
-                        {laeuft ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                        {laeuft ? t.pause : t.abspielen}
+                     <button type="button" className="vvm-knopf vvm-knopf-haupt" onClick={albumUmschalten}>
+                        {spieltHier ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+                        {spieltHier ? t.pause : t.abspielen}
                      </button>
-                     <a className="vvm-knopf vvm-knopf-laden" href={ZIP_URL}
-                        onClick={() => zaehlen("music/download/zip")}>
+                     <a className="vvm-knopf vvm-knopf-laden" href={gezeigt.zip}
+                        onClick={() => zaehlen(`${gezeigt.zaehlung}/download/zip`)}>
                         <Download size={18} />
                         <span>
                            {t.laden}
-                           <small>{t.ladenHinweis}</small>
+                           <small>{t.ladenHinweis(gezeigt.zipMb, gezeigt.tracks.length)}</small>
                         </span>
                      </a>
                      <button type="button" className="vvm-knopf vvm-knopf-rund" onClick={teilen}
@@ -543,8 +589,8 @@ export default function MusicSeite() {
                      </button>
                   </div>
                   <p className="vvm-motto">
-                     <span style={{ color: PINK }}>HEAR IT.</span> ANALYZE IT.{" "}
-                     <span style={{ color: BLAU }}>TRUST IT.</span>
+                     <span style={{ color: "var(--a1)" }}>HEAR IT.</span> ANALYZE IT.{" "}
+                     <span style={{ color: "var(--akzent)" }}>TRUST IT.</span>
                   </p>
                </div>
             </div>
@@ -553,20 +599,21 @@ export default function MusicSeite() {
          {/* ===== Titelliste ===== */}
          <section className="vvm-rahmen vvm-liste-bereich">
             <h2 className="vvm-h2">{t.titelliste}</h2>
-            <div className="vvm-liste" role="list">
+            <div className="vvm-liste" role="list" key={gezeigt.nr}>
                <div className="vvm-zeile vvm-kopfzeile" aria-hidden="true">
                   <span>#</span><span>{t.spalteTitel}</span><span className="vvm-nur-breit" />
-                  <span className="vvm-nur-mittel">{t.spalteGenre}</span>
-                  <span style={{ textAlign: "right" }}>{t.spalteDauer}</span><span />
+                  <span className="vvm-nur-mittel">{t.spalteSprache}</span>
+                  <span style={{ textAlign: "right" }}>{t.spalteDauer}</span><span /><span />
                </div>
-               {LISTE.map((tr, i) => {
-                  const istAktiv = aktuell === i;
+               {gezeigt.tracks.map((tr, i) => {
+                  const istAktiv = hierLauf === i;
+                  const textOffen = offenerText === tr.nr;
                   const spielt = istAktiv && laeuft;
                   return (
-                     <div key={tr.nr} role="listitem"
-                          className={`vvm-zeile ${istAktiv ? "aktiv" : ""}`}
-                          onDoubleClick={() => spiele(i)}>
-                        <button type="button" className="vvm-nr" onClick={() => spiele(i)}
+                     <div key={tr.nr} role="listitem">
+                     <div className={`vvm-zeile ${istAktiv ? "aktiv" : ""}`}
+                          onDoubleClick={() => spiele(album, i)}>
+                        <button type="button" className="vvm-nr" onClick={() => spiele(album, i)}
                                 aria-label={`${spielt ? t.pause : t.spielen}: ${tr.titel}`}>
                            <span className="vvm-nr-zahl">{spielt ? <Equalizer /> : tr.nr}</span>
                            <span className="vvm-nr-icon">
@@ -574,22 +621,32 @@ export default function MusicSeite() {
                            </span>
                         </button>
                         <div className="vvm-name">
-                           <strong>{tr.titel}</strong>
-                           <span>VidiVerify</span>
+                           <strong lang={tr.sprache}>{tr.titel}</strong>
+                           <span>VidiVerify<i className="vvm-nur-schmal"> · {t.sprachname[tr.sprache]}</i></span>
                         </div>
                         <div className="vvm-nur-breit">
-                           <Welle id={`z${tr.nr}`} werte={tr.wellen} hoehe={34} aktiv={istAktiv}
+                           <Welle id={`z${gezeigt.nr}-${tr.nr}`} werte={tr.wellen} hoehe={34} aktiv={istAktiv}
                                   anteil={istAktiv ? anteil : 0} label={`${t.wellen}: ${tr.titel}`}
-                                  onSprung={(a) => springeRef.current(i, a)} />
+                                  onSprung={(a) => springeRef.current(album, i, a)} />
                         </div>
-                        <span className="vvm-nur-mittel vvm-genre">{tr.genre}</span>
+                        <span className="vvm-nur-mittel vvm-genre">{t.sprachname[tr.sprache]}</span>
                         <span className="vvm-dauer">{zeit(tr.dauer)}</span>
+                        {tr.text ? (
+                           <button type="button" className={`vvm-track-laden ${textOffen ? "an" : ""}`}
+                                   title={t.songtext} aria-label={`${t.songtext}: ${tr.titel}`}
+                                   aria-expanded={textOffen}
+                                   onClick={() => setOffenerText(textOffen ? null : tr.nr)}>
+                              <FileText size={15} />
+                           </button>
+                        ) : <span />}
                         <a className="vvm-track-laden" href={tr.datei}
                            download={`VidiVerify - ${tr.nr} - ${tr.titel}.mp3`}
                            title={t.trackLaden} aria-label={`${t.trackLaden}: ${tr.titel}`}
-                           onClick={() => zaehlen(`music/download/${tr.nr}`)}>
+                           onClick={() => zaehlen(`${gezeigt.zaehlung}/download/${tr.nr}`)}>
                            <Download size={15} />
                         </a>
+                     </div>
+                     {textOffen && <Songtext text={tr.text} sprache={tr.sprache} />}
                      </div>
                   );
                })}
@@ -609,22 +666,29 @@ export default function MusicSeite() {
                   <dt>{t.komposition}</dt><dd>VidiVerify-Team · Gera</dd>
                   <dt>{t.produktion}</dt><dd>VidiVerify Studios Gera</dd>
                   <dt>{t.label}</dt><dd>VidiVerify Signal Records</dd>
-                  <dt>{t.format}</dt><dd>{t.formatWert}</dd>
+                  <dt>{t.genre}</dt><dd>{gezeigt.genre}</dd>
+                  <dt>{t.format}</dt><dd>{t.formatWert(gezeigt.tracks.length)}</dd>
                </dl>
             </div>
          </section>
+
+         <p className="vvm-rahmen vvm-ki">
+            <KiZeichen />
+            <span>{t.kiHinweis}</span>
+         </p>
 
          {/* ===== Player-Leiste ===== */}
          {/* `inert`, solange kein Track gewählt ist: Die Leiste steht dann
              unterhalb des Bildrands, ihre Knöpfe sollen nicht per Tab
              erreichbar sein. */}
-         <div className={`vvm-player ${track ? "da" : ""}`} inert={!track}>
+         <div className={`vvm-player ${track ? "da" : ""}`} inert={!track}
+              style={farbVariablen(laufend)}>
             <div className="vvm-player-innen">
                <div className="vvm-player-track">
-                  <img src={COVER} alt="" width={48} height={48} />
+                  <img src={coverVon(laufend)} alt="" width={48} height={48} />
                   <div>
                      <strong>{track?.titel ?? t.leer}</strong>
-                     <span>VidiVerify · VOL. 001</span>
+                     <span>VidiVerify · VOL. {laufend.nr}</span>
                   </div>
                </div>
                <div className="vvm-player-mitte">
@@ -635,21 +699,21 @@ export default function MusicSeite() {
                         {laeuft ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
                      </button>
                      <button type="button" onClick={naechster} aria-label={t.weiter}
-                             disabled={aktuell === LISTE.length - 1}><SkipForward size={18} fill="currentColor" /></button>
+                             disabled={lauf?.i === laufend.tracks.length - 1}><SkipForward size={18} fill="currentColor" /></button>
                   </div>
                   <div className="vvm-zeitleiste">
                      <span>{zeit(pos)}</span>
                      <div className="vvm-player-welle">
                         {track && (
                            <Welle id="player" werte={track.wellen} hoehe={28} aktiv anteil={anteil}
-                                  label={t.wellen} onSprung={(a) => aktuell !== null && springeRef.current(aktuell, a)} />
+                                  label={t.wellen} onSprung={(a) => lauf && springeRef.current(lauf.album, lauf.i, a)} />
                         )}
                      </div>
                      <span>{zeit(laenge || track?.dauer || 0)}</span>
                   </div>
                </div>
                <div className="vvm-player-rechts">
-                  {analyser && <Spektrum analyser={analyser} laeuft={laeuft} />}
+                  {analyser && <Spektrum analyser={analyser} laeuft={laeuft} farben={laufend.farben} />}
                   <button type="button" onClick={() => setStumm((s) => !s)} aria-label={t.ton}>
                      {stumm || lautstaerke === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
                   </button>
@@ -672,27 +736,92 @@ function Equalizer() {
    );
 }
 
+/** Songtext unter der Zeile; `[Chorus]` und Ähnliches wird zur Marke. */
+function Songtext({ text, sprache }: { text: string; sprache: string }) {
+   return (
+      <div className="vvm-text">
+         {text.split("\n\n").map((strophe, i) => {
+            const m = /^\[(.+?)\]\n?([\s\S]*)$/.exec(strophe);
+            return (
+               <p key={i}>
+                  {m && <b>{m[1]}</b>}
+                  <span lang={sprache}>{m ? m[2] : strophe}</span>
+               </p>
+            );
+         })}
+      </div>
+   );
+}
+
+/** Das EU-Zeichen für KI-erzeugte Inhalte („AI GENERATED"), nachgezeichnet und
+ *  golden gerahmt. Das Zeichen selbst bleibt weiss auf schwarz wie die Vorlage;
+ *  das Gold liegt nur aussen herum. Frei nutzbar laut EU-Kommission:
+ *  digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content */
+function KiZeichen() {
+   return (
+      <span className="vvm-ki-rahmen">
+         <span className="vvm-ki-zeichen"><b>AI</b> GENERATED</span>
+      </span>
+   );
+}
+
 const CSS = `
 .vvm { color: ${TEXT_PRIMARY}; padding-bottom: 120px; }
 .vvm-rahmen { max-width: 1152px; margin: 0 auto; padding: 0 24px; }
 
 /* Kopf */
-.vvm-kopf { position: relative; overflow: hidden; padding: 128px 0 72px; }
+.vvm-kopf { position: relative; overflow: hidden; padding: 160px 0 64px; }
 /* Bühnenlicht in den Coverfarben statt eines unscharfen Coverbilds: Ein
- * Weichzeichner über die ganze Fläche zeigte an den Rändern harte Kanten. */
-.vvm-kopf-bild { position: absolute; inset: 0;
-   background:
+ * Weichzeichner über die ganze Fläche zeigte an den Rändern harte Kanten.
+ * Je Album eine Ebene; beim Wechsel blenden sie ineinander. */
+.vvm-kopf-bild { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.vvm-kopf-bild.an { opacity: 1; }
+.vvm-kopf-bild.disco { background:
       radial-gradient(ellipse 45% 60% at 18% 35%, rgba(255,62,165,.22), transparent 70%),
       radial-gradient(ellipse 40% 55% at 85% 20%, rgba(63,182,255,.18), transparent 70%),
       radial-gradient(ellipse 50% 50% at 55% 70%, rgba(155,92,255,.12), transparent 70%); }
+/* Sonnenuntergang: tiefe Sonne in der Mitte, Abendrot, türkises Meer. */
+.vvm-kopf-bild.karibik { background:
+      radial-gradient(circle at 50% 78%, rgba(255,150,80,.32), rgba(255,95,90,.16) 15%, transparent 34%),
+      radial-gradient(ellipse 60% 26% at 50% 100%, rgba(34,160,211,.2), transparent 75%),
+      radial-gradient(ellipse 75% 70% at 22% 30%, rgba(255,79,134,.26), transparent 72%),
+      radial-gradient(ellipse 65% 70% at 88% 18%, rgba(176,77,255,.24), transparent 72%),
+      linear-gradient(180deg, rgba(70,20,90,.35), rgba(255,110,70,.12) 75%, transparent); }
+.vvm-palme { position: absolute; top: -40px; height: 88%; max-height: 560px; width: auto; fill: #07060f; opacity: .82;
+   animation: vvm-wiegen 9s ease-in-out infinite alternate; }
+.vvm-palme.links { left: -30px; transform-origin: 14% 28%; }
+.vvm-palme.rechts { right: -30px; transform-origin: 86% 28%; animation-duration: 11s; animation-delay: -4s; }
+.vvm-kopf-bild:not(.an) .vvm-palme { animation-play-state: paused; }
+@keyframes vvm-wiegen { from { transform: rotate(-2.2deg); } to { transform: rotate(2.6deg); } }
 .vvm-kopf-schleier { position: absolute; inset: 0;
    background: linear-gradient(180deg, transparent 55%, #060610 100%); }
 .vvm-kopf-inhalt { position: relative; display: grid; grid-template-columns: minmax(260px, 420px) 1fr;
    gap: 120px; align-items: center; }
 
-.vvm-platte { position: relative; aspect-ratio: 1; }
+/* Plattenkiste. rang-0 steht vorn, die anderen schauen oben heraus - so weit,
+ * dass die Plakette mit der Nummer zu lesen ist. */
+.vvm-kiste { position: relative; aspect-ratio: 1; touch-action: pan-y; }
+.vvm-huelle { position: absolute; inset: 0; transform-origin: 50% 60%;
+   transition: transform .56s cubic-bezier(.3,1.25,.5,1), filter .5s, opacity .4s; }
+.vvm-huelle.rang-1 { transform: translate(1%,-13%) rotate(-5deg) scale(.95); filter: brightness(.72); }
+.vvm-huelle.rang-2 { transform: translate(-3%,-18%) rotate(4deg) scale(.9); filter: brightness(.5); }
+.vvm-huelle.rang-3 { transform: translateY(-14%) scale(.86); opacity: 0; pointer-events: none; }
+.vvm-huelle.rang-1:hover { transform: translate(2%,-21%) rotate(-7deg) scale(.96); filter: brightness(1); }
+.vvm-huelle.rang-2:hover { transform: translate(-4%,-25%) rotate(6deg) scale(.92); filter: brightness(1); }
+.vvm-huelle.steigt, .vvm-huelle.steigt:hover { transform: translate(5%,-52%) rotate(-9deg) scale(.94); filter: brightness(1.08);
+   opacity: 1; transition: transform .43s cubic-bezier(.45,0,.3,1), filter .3s; }
+.vvm-huelle.sinkt { transform: translate(-4%,24%) rotate(4deg) scale(.92); filter: brightness(.7);
+   transition: transform .43s cubic-bezier(.45,0,.4,1), filter .43s; }
+.vvm-kiste:not(.ruhe) .vvm-huelle { pointer-events: none; }
+.vvm-hervorziehen { position: absolute; inset: 0; z-index: 3; border: none; background: none; cursor: pointer; border-radius: 10px; }
+.vvm-reiter { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
+.vvm-reiter button { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: ${TEXT_SECONDARY};
+   font-family: "JetBrains Mono Variable", monospace; font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+   padding: 7px 16px; border-radius: 999px; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.vvm-reiter button:hover { color: #fff; border-color: rgba(255,255,255,.28); }
+.vvm-reiter button[aria-pressed=true] { color: #fff; border-color: var(--a2); background: color-mix(in srgb, var(--a2) 22%, transparent); }
 .vvm-cover { position: relative; z-index: 2; width: 100%; height: auto; border-radius: 10px;
-   box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08), 0 0 70px rgba(155,92,255,.18); }
+   box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08), 0 0 70px color-mix(in srgb, var(--a2) 18%, transparent); }
 .vvm-vinyl { position: absolute; z-index: 1; top: 4%; left: 4%; width: 92%; height: 92%; border-radius: 50%;
    background: repeating-radial-gradient(circle, #14141c 0 2px, #262632 2px 3px);
    box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 40px rgba(155,92,255,.18), inset 0 0 0 2px rgba(255,255,255,.12);
@@ -703,18 +832,23 @@ const CSS = `
    box-shadow: 0 0 0 4px #0d0d12; position: relative; }
 .vvm-vinyl-label::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9%; height: 9%;
    transform: translate(-50%,-50%); border-radius: 50%; background: #060610; }
-.vvm-platte:hover .vvm-vinyl, .vvm-platte.dreht .vvm-vinyl { transform: translateX(24%); }
-.vvm-platte.dreht .vvm-vinyl { animation: vvm-dreh 1.8s linear infinite; }
+.vvm-huelle.rang-0:hover .vvm-vinyl, .vvm-huelle.offen .vvm-vinyl, .vvm-huelle.dreht .vvm-vinyl { transform: translateX(24%); }
+.vvm-kiste:not(.ruhe) .vvm-huelle .vvm-vinyl { transform: none; transition-duration: .32s; }
+.vvm-huelle.dreht .vvm-vinyl { animation: vvm-dreh 1.8s linear infinite; }
 @keyframes vvm-dreh { from { transform: translateX(24%) rotate(0); } to { transform: translateX(24%) rotate(360deg); } }
 
 .vvm-kicker { font-family: "JetBrains Mono Variable", monospace; font-size: 12px; letter-spacing: .22em;
    text-transform: uppercase; color: ${TEXT_SECONDARY}; margin-bottom: 14px; }
 .vvm-titel { font-size: clamp(48px, 8vw, 96px); line-height: .92; font-weight: 900; letter-spacing: -.03em;
    font-style: italic; margin-bottom: 14px; }
-.vvm-verlauf { background: ${VERLAUF}; -webkit-background-clip: text; background-clip: text; color: transparent;
+.vvm-verlauf { background: var(--verlauf); -webkit-background-clip: text; background-clip: text; color: transparent;
    padding-right: .08em; }
+.vvm-info, .vvm-liste { animation: vvm-ein .6s ease both; }
+@keyframes vvm-ein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.vvm-albumname { font-size: clamp(24px, 3.4vw, 38px); line-height: 1.1; font-weight: 800; letter-spacing: -.01em;
+   color: var(--akzent); margin-bottom: 10px; }
 .vvm-vol { font-size: 18px; font-weight: 700; color: ${TEXT_PRIMARY}; margin-bottom: 20px; }
-.vvm-vol span { color: ${PINK}; margin: 0 6px; }
+.vvm-vol span { color: var(--a1); margin: 0 6px; }
 .vvm-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
 .vvm-chips li { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: ${TEXT_SECONDARY};
    padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
@@ -723,13 +857,13 @@ const CSS = `
    font-weight: 700; font-size: 15px; color: #fff; border-radius: 999px; padding: 14px 24px;
    transition: transform .2s, box-shadow .2s, background .2s; text-decoration: none; }
 .vvm-knopf:hover { transform: translateY(-2px); }
-.vvm-knopf-haupt { background: ${VERLAUF}; box-shadow: 0 10px 30px rgba(255,62,165,.28), inset 0 1px 0 rgba(255,255,255,.3); }
-.vvm-knopf-haupt:hover { box-shadow: 0 14px 40px rgba(155,92,255,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+.vvm-knopf-haupt { background: var(--verlauf); box-shadow: 0 10px 30px color-mix(in srgb, var(--a1) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+.vvm-knopf-haupt:hover { box-shadow: 0 14px 40px color-mix(in srgb, var(--a2) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
 .vvm-knopf-laden { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); padding: 9px 22px 9px 18px;
    backdrop-filter: blur(12px); }
 .vvm-knopf-laden span { display: flex; flex-direction: column; line-height: 1.25; }
 .vvm-knopf-laden small { font-size: 11px; font-weight: 500; color: ${TEXT_SECONDARY}; }
-.vvm-knopf-laden:hover { background: rgba(255,255,255,.1); border-color: rgba(63,182,255,.5); }
+.vvm-knopf-laden:hover { background: rgba(255,255,255,.1); border-color: color-mix(in srgb, var(--akzent) 50%, transparent); }
 .vvm-knopf-rund { width: 48px; height: 48px; padding: 0; justify-content: center;
    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
 .vvm-knopf-zweit { background: rgba(106,172,204,.12); border: 1px solid rgba(106,172,204,.35); font-size: 14px; padding: 11px 20px; }
@@ -741,20 +875,20 @@ const CSS = `
 .vvm-h2 { font-size: 22px; font-weight: 800; margin-bottom: 16px; letter-spacing: -.01em; }
 .vvm-liste { border-radius: 14px; background: rgba(15,15,35,.5); border: 1px solid rgba(255,255,255,.06);
    backdrop-filter: blur(16px); overflow: hidden; }
-.vvm-zeile { display: grid; grid-template-columns: 44px minmax(160px, 1.1fr) minmax(200px, 1.6fr) 70px 54px 36px;
+.vvm-zeile { display: grid; grid-template-columns: 44px minmax(160px, 1.1fr) minmax(200px, 1.6fr) 100px 54px 32px 32px;
    gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,.045);
    transition: background .15s; }
 .vvm-zeile:first-child { border-top: none; }
 .vvm-zeile:not(.vvm-kopfzeile):hover { background: rgba(255,255,255,.035); }
-.vvm-zeile.aktiv { background: linear-gradient(90deg, rgba(255,62,165,.09), rgba(63,182,255,.05)); }
+.vvm-zeile.aktiv { background: linear-gradient(90deg, color-mix(in srgb, var(--a1) 10%, transparent), color-mix(in srgb, var(--akzent) 6%, transparent)); }
 .vvm-kopfzeile { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: ${TEXT_MUTED}; padding: 12px 16px; }
 .vvm-nr { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: ${TEXT_SECONDARY};
    cursor: pointer; display: grid; place-items: center; font-family: "JetBrains Mono Variable", monospace; font-size: 13px; }
 .vvm-nr-icon { display: none; color: #fff; }
 .vvm-zeile:hover .vvm-nr-zahl, .vvm-nr:focus-visible .vvm-nr-zahl { display: none; }
 .vvm-zeile:hover .vvm-nr-icon, .vvm-nr:focus-visible .vvm-nr-icon { display: grid; }
-.vvm-zeile:hover .vvm-nr { background: ${VERLAUF}; }
-.vvm-zeile.aktiv .vvm-nr-zahl { color: ${PINK}; }
+.vvm-zeile:hover .vvm-nr { background: var(--verlauf); }
+.vvm-zeile.aktiv .vvm-nr-zahl { color: var(--a1); }
 .vvm-name { min-width: 0; display: flex; flex-direction: column; }
 .vvm-name strong { font-size: 14.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vvm-name span { font-size: 12px; color: ${TEXT_MUTED}; }
@@ -763,12 +897,21 @@ const CSS = `
 .vvm-dauer { font-family: "JetBrains Mono Variable", monospace; font-size: 13px; color: ${TEXT_SECONDARY}; text-align: right; }
 .vvm-track-laden { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: ${TEXT_MUTED};
    transition: color .15s, background .15s; }
+.vvm-track-laden { border: none; background: none; cursor: pointer; }
+.vvm-track-laden.an { color: var(--akzent); }
 .vvm-track-laden:hover { color: #fff; background: rgba(255,255,255,.08); }
 
+.vvm-nur-schmal { display: none; font-style: normal; }
+.vvm-text { columns: 3 220px; column-gap: 32px; padding: 18px 24px 8px 74px; background: rgba(0,0,0,.22);
+   font-size: 13.5px; line-height: 1.65; color: ${TEXT_SECONDARY}; }
+.vvm-text p { break-inside: avoid; margin-bottom: 16px; }
+.vvm-text b { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--akzent); }
+.vvm-text span { white-space: pre-line; }
+
 .vvm-eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
-.vvm-eq i { width: 3px; background: ${PINK}; border-radius: 1px; animation: vvm-eq .9s ease-in-out infinite; }
-.vvm-eq i:nth-child(2) { animation-delay: -.3s; background: ${VIOLETT}; }
-.vvm-eq i:nth-child(3) { animation-delay: -.6s; background: ${BLAU}; }
+.vvm-eq i { width: 3px; background: var(--a1); border-radius: 1px; animation: vvm-eq .9s ease-in-out infinite; }
+.vvm-eq i:nth-child(2) { animation-delay: -.3s; background: var(--a2); }
+.vvm-eq i:nth-child(3) { animation-delay: -.6s; background: var(--a3); }
 @keyframes vvm-eq { 0%,100% { height: 4px; } 50% { height: 14px; } }
 
 /* Unten */
@@ -779,13 +922,21 @@ const CSS = `
 .vvm-credits dt { color: ${TEXT_MUTED}; }
 .vvm-credits dd { color: ${TEXT_PRIMARY}; }
 
+.vvm-ki { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 26px;
+   font-size: 10.5px; line-height: 1.5; color: ${TEXT_MUTED}; text-align: center; }
+.vvm-ki-rahmen { display: inline-flex; padding: 1.5px; border-radius: 999px; flex-shrink: 0;
+   background: linear-gradient(135deg, #8a6420, #f7e09a 30%, #c99a3a 52%, #fff0b8 70%, #94691f); }
+.vvm-ki-zeichen { background: #000; color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 9px; line-height: 1.2;
+   font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+.vvm-ki-zeichen b { font-weight: 800; margin-right: 1px; }
+
 /* Player */
 .vvm-player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; transform: translateY(110%);
    transition: transform .45s cubic-bezier(.22,1,.36,1); background: rgba(10,10,26,.86);
    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-top: 1px solid rgba(255,255,255,.07);
    box-shadow: 0 -12px 40px rgba(0,0,0,.4); }
 .vvm-player.da { transform: none; }
-.vvm-player::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: ${VERLAUF}; opacity: .7; }
+.vvm-player::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--verlauf); opacity: .7; }
 .vvm-player-innen { max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: grid;
    grid-template-columns: minmax(180px, 1fr) minmax(280px, 2fr) minmax(180px, 1fr); gap: 20px; align-items: center; }
 .vvm-player button { background: none; border: none; color: ${TEXT_PRIMARY}; cursor: pointer; display: grid; place-items: center;
@@ -799,28 +950,37 @@ const CSS = `
 .vvm-player-track span { font-size: 12px; color: ${TEXT_MUTED}; }
 .vvm-player-mitte { display: flex; flex-direction: column; gap: 4px; }
 .vvm-steuer { display: flex; justify-content: center; gap: 10px; align-items: center; }
-.vvm-player .vvm-play { width: 40px; height: 40px; background: ${VERLAUF}; color: #fff; }
-.vvm-player .vvm-play:hover { background: ${VERLAUF}; filter: brightness(1.15); }
+.vvm-player .vvm-play { width: 40px; height: 40px; background: var(--verlauf); color: #fff; }
+.vvm-player .vvm-play:hover { background: var(--verlauf); filter: brightness(1.15); }
 .vvm-zeitleiste { display: grid; grid-template-columns: 40px 1fr 40px; gap: 10px; align-items: center;
    font-family: "JetBrains Mono Variable", monospace; font-size: 11.5px; color: ${TEXT_SECONDARY}; }
 .vvm-zeitleiste span:last-child { text-align: right; }
 .vvm-player-welle { min-height: 28px; }
 .vvm-player-rechts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.vvm-player-rechts input { width: 90px; accent-color: ${VIOLETT}; }
+.vvm-player-rechts input { width: 90px; accent-color: var(--a2); }
+
+/* Feste Mindesthöhe, damit das Cover beim Albumwechsel nicht in der Höhe springt. */
+@media (min-width: 761px) { .vvm-info { min-height: 545px; } }
 
 /* Schmaler */
 @media (max-width: 1023px) {
    .vvm-nur-breit { display: none; }
-   .vvm-zeile { grid-template-columns: 44px 1fr 70px 54px 36px; }
+   .vvm-zeile { grid-template-columns: 44px 1fr 100px 54px 32px 32px; }
    .vvm-player-rechts canvas { display: none; }
 }
 @media (max-width: 760px) {
-   .vvm-kopf { padding: 96px 0 40px; }
+   .vvm-kopf { padding: 132px 0 40px; }
+   .vvm-nur-schmal { display: inline; }
+   .vvm-name strong { white-space: normal; }
+   .vvm-text { padding: 14px 16px 4px; }
+   .vvm-palme { height: 330px; opacity: .6; }
+   .vvm-palme.links { left: -120px; }
+   .vvm-palme.rechts { right: -90px; }
    .vvm-kopf-inhalt { grid-template-columns: 1fr; gap: 36px; }
    .vvm-platte { max-width: 300px; width: 78%; margin: 0 auto 0 0; }
    .vvm-rahmen { padding: 0 16px; }
    .vvm-nur-mittel { display: none; }
-   .vvm-zeile { grid-template-columns: 40px 1fr 48px 32px; gap: 10px; padding: 10px 10px; }
+   .vvm-zeile { grid-template-columns: 38px 1fr 40px 30px 30px; gap: 6px; padding: 10px 10px; }
    .vvm-unten { grid-template-columns: 1fr; }
    .vvm-knopf-laden { flex: 1 1 100%; justify-content: center; order: 3; }
    .vvm-player-innen { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 8px 12px 10px; }
@@ -836,7 +996,8 @@ const CSS = `
    .vvm-zeile:hover .vvm-nr { background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-   .vvm-platte.dreht .vvm-vinyl { animation: none; }
+   .vvm-huelle.dreht .vvm-vinyl, .vvm-palme, .vvm-info, .vvm-liste { animation: none; }
+   .vvm-huelle { transition: none; }
    .vvm-eq i { animation: none; height: 10px; }
 }
 `;

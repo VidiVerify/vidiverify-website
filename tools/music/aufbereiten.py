@@ -5,7 +5,17 @@ Aufruf (aus dem Website-Ordner):
     python tools/music/aufbereiten.py <Albumordner> vol-001 --ffmpeg <Ordner mit ffmpeg.exe>
 
 Der Albumordner enthält die fertigen MP3s ("01 - VidiVerify - Titel.mp3" ...)
-und Cover.png - also der entpackte Inhalt der Release-ZIP.
+und Cover.png - also der entpackte Inhalt der Release-ZIP. Liegt das Cover
+woanders: --cover <Datei>.
+
+    --sprachen de,en,pt      Sprache je Track, in der Reihenfolge der Liste
+    --titel "04=Neuer Titel" berichtigt einen Titel (Seite, Tags, ZIP);
+                             mehrfach möglich, die Originale bleiben unberührt
+    --zip <Datei.zip>        baut zusätzlich die ZIP für das GitHub-Release
+    --nur-json               schreibt nur die JSON, fasst public/ nicht an
+
+Danach das Album in src/pages/music/alben.ts eintragen und unter
+public/music/<vol>/index.html die Facebook-Vorschau anlegen.
 
 Was entsteht:
 
@@ -15,7 +25,8 @@ Was entsteht:
                                zweiter verlustbehafteter Durchgang ohne Nutzen.
 - public/music/<vol>/cover.jpg, cover.webp   900 px, für die Seite
 - public/music/<vol>/og.jpg    1200x630, Vorschau für Facebook
-- src/pages/music/<vol ohne Strich>.json     Titel, Länge, Genre, Wellenform
+- src/pages/music/<vol ohne Strich>.json     Titel, Länge, Sprache, Wellenform
+                               und Songtext (aus dem Tag DESCRIPTION)
 
 ffmpeg liegt auch der Website bei: public/plugins-fallback/ffmpeg/*.zip.
 Achtung: Der Pfad zu ffmpeg darf nicht zu lang sein (Win32-Grenze), also
@@ -26,6 +37,7 @@ import json
 import re
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +49,7 @@ BALKEN = 160
 
 def ffprobe(bin_dir: Path, f: Path) -> dict:
     r = subprocess.run([str(bin_dir / "ffprobe"), "-v", "error", "-show_entries",
-                        "format=duration:format_tags=genre", "-of", "json", str(f)],
+                        "format=duration:format_tags=genre,DESCRIPTION", "-of", "json", str(f)],
                        capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(r.stdout)["format"]
 
@@ -53,49 +65,97 @@ def wellenform(bin_dir: Path, f: Path) -> list[float]:
     return [round(float(a), 3) for a in np.clip(v, 0.04, 1)]
 
 
+def songtext(roh: str) -> str:
+    """Der Text aus dem Tag, lesbar gemacht.
+
+    Einzelne Tags tragen doppelte Umbrüche, und für die Gesangs-KI stand dort
+    „Vidiverifei" in Lautschrift - auf der Seite steht der richtige Name.
+    """
+    t = re.sub(r"(?<!\r)\n\r\n", "\n", roh).replace("\r\n", "\n").replace("\r", "\n")
+    t = re.sub(r"vidiverifei", "VidiVerify", t, flags=re.I).replace("ß", "ss")
+    t = "\n".join(z.strip() for z in t.split("\n"))
+    t = re.sub(r"\n+\[", "\n\n[", t)
+    t = re.sub(r"\]\n+", "]\n", t)
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("album", type=Path)
     p.add_argument("vol", help="z. B. vol-002")
     p.add_argument("--ffmpeg", type=Path, default=Path(""),
                    help="Ordner mit ffmpeg/ffprobe (leer = aus PATH)")
+    p.add_argument("--cover", type=Path)
+    p.add_argument("--sprachen", default="")
+    p.add_argument("--titel", action="append", default=[], metavar="NR=TITEL")
+    p.add_argument("--zip", type=Path)
+    p.add_argument("--info", type=Path, help="Textdatei, die mit in die ZIP kommt")
+    p.add_argument("--nur-json", action="store_true")
     a = p.parse_args()
+    neue_titel = dict(t.split("=", 1) for t in a.titel)
+    dateien = sorted(a.album.glob("*.mp3"))
+    sprachen = a.sprachen.split(",") if a.sprachen else [""] * len(dateien)
+    if len(sprachen) != len(dateien):
+        p.error(f"{len(dateien)} Tracks, aber {len(sprachen)} Sprachen")
 
     ziel = WEB / "public" / "music" / a.vol
     ziel.mkdir(parents=True, exist_ok=True)
-    cover = Image.open(a.album / "Cover.png").convert("RGB")
+    cover_datei = a.cover or a.album / "Cover.png"
+    cover = Image.open(cover_datei).convert("RGB")
 
     with tempfile.TemporaryDirectory() as tmp:
         klein = Path(tmp) / "cover600.jpg"
         cover.resize((600, 600), Image.LANCZOS).save(klein, quality=88, optimize=True)
 
         tracks = []
-        for i, f in enumerate(sorted(a.album.glob("*.mp3")), 1):
+        ordner = f"VidiVerify - Feel The Sound {a.vol.upper().replace('-', '. ')}"
+        paket = zipfile.ZipFile(a.zip, "w", zipfile.ZIP_STORED) if a.zip else None
+        for i, f in enumerate(dateien, 1):
             nr = f"{i:02d}"
-            subprocess.run([str(a.ffmpeg / "ffmpeg"), "-v", "error", "-y",
-                            "-i", str(f), "-i", str(klein),
-                            "-map", "0:a", "-map", "1:v", "-c", "copy",
-                            "-map_metadata", "0", "-id3v2_version", "3",
-                            "-fflags", "+bitexact", "-flags:a", "+bitexact",
-                            "-metadata:s:v", "title=Album cover",
-                            "-metadata:s:v", "comment=Cover (front)",
-                            "-disposition:v", "attached_pic",
-                            str(ziel / f"{nr}.mp3")], check=True)
+            titel = neue_titel.get(nr) or re.sub(r"^\d+ - VidiVerify - ", "", f.stem)
+            tags = ["-map_metadata", "0", "-id3v2_version", "3",
+                    "-fflags", "+bitexact", "-flags:a", "+bitexact",
+                    "-metadata", f"title={titel}", "-metadata", f"track={nr}",
+                    "-metadata", "publisher=VidiVerify Signal Records"]
+            if not a.nur_json:
+                subprocess.run([str(a.ffmpeg / "ffmpeg"), "-v", "error", "-y",
+                                "-i", str(f), "-i", str(klein),
+                                "-map", "0:a", "-map", "1:v", "-c", "copy", *tags,
+                                "-metadata:s:v", "title=Album cover",
+                                "-metadata:s:v", "comment=Cover (front)",
+                                "-disposition:v", "attached_pic",
+                                str(ziel / f"{nr}.mp3")], check=True)
+            if paket:
+                voll = Path(tmp) / f"voll{nr}.mp3"
+                subprocess.run([str(a.ffmpeg / "ffmpeg"), "-v", "error", "-y",
+                                "-i", str(f), "-map", "0", "-c", "copy", *tags,
+                                "-disposition:v", "attached_pic", str(voll)], check=True)
+                paket.write(voll, f"{ordner}/{nr} - VidiVerify - {titel}.mp3")
             meta = ffprobe(a.ffmpeg, f)
             tracks.append({
                 "nr": nr,
-                "titel": re.sub(r"^\d+ - VidiVerify - ", "", f.stem),
+                "titel": titel,
+                "sprache": sprachen[i - 1],
                 "dauer": round(float(meta["duration"]), 2),
                 "genre": meta.get("tags", {}).get("genre", ""),
                 "datei": f"/music/{a.vol}/{nr}.mp3",
                 "wellen": wellenform(a.ffmpeg, f),
+                "text": songtext(meta.get("tags", {}).get("DESCRIPTION", "")),
             })
             print(nr, tracks[-1]["titel"], tracks[-1]["dauer"])
+
+        if paket:
+            paket.write(cover_datei, f"{ordner}/Cover.png")
+            if a.info:
+                paket.write(a.info, f"{ordner}/{a.info.name}")
+            paket.close()
 
     json_ziel = WEB / "src" / "pages" / "music" / (a.vol.replace("-", "") + ".json")
     json_ziel.write_text(json.dumps(tracks, ensure_ascii=False, separators=(",", ":")),
                          encoding="utf-8")
 
+    if a.nur_json:
+        return
     seite = cover.resize((900, 900), Image.LANCZOS)
     seite.save(ziel / "cover.jpg", quality=86, optimize=True, progressive=True)
     seite.save(ziel / "cover.webp", quality=82, method=6)
