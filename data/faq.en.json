@@ -223,6 +223,14 @@
                ]
             },
             {
+               "slug": "windows-kontextmenue",
+               "q": "Where do I find “Check with VidiVerify” in the new Windows context menu?",
+               "a": [
+                  "Newer versions of Windows 11 show entries from other programs in the “App extensions” submenu.",
+                  "To bring VidiVerify back to the first level, open Windows Settings, choose “Personalization”, “Context menu”, “App extensions” and switch VidiVerify on."
+               ]
+            },
+            {
                "slug": "weiterentwicklung",
                "q": "Is VidiVerify still being developed?",
                "a": [

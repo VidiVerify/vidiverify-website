@@ -223,6 +223,14 @@
                ]
             },
             {
+               "slug": "windows-kontextmenue",
+               "q": "Wo finde ich „Mit VidiVerify prüfen“ im neuen Windows-Kontextmenü?",
+               "a": [
+                  "Neuere Fassungen von Windows 11 zeigen Einträge anderer Programme im Untermenü „App-Erweiterungen“.",
+                  "So holst du VidiVerify zurück auf die erste Ebene: Windows-Einstellungen öffnen, „Personalisierung“, „Kontextmenü“, „App-Erweiterungen“ wählen und VidiVerify einschalten."
+               ]
+            },
+            {
                "slug": "weiterentwicklung",
                "q": "Wird VidiVerify weiterentwickelt?",
                "a": [
