@@ -51,31 +51,31 @@
        ============================================================ -->
   <Program_Info>
     <Program_Name>VidiVerify</Program_Name>
-    <Program_Version>1.5.0</Program_Version>
-    <Program_Release_Month>10</Program_Release_Month>
-    <Program_Release_Day>16</Program_Release_Day>
+    <Program_Version>1.5.1</Program_Version>
+    <Program_Release_Month>12</Program_Release_Month>
+    <Program_Release_Day>27</Program_Release_Day>
     <Program_Release_Year>2026</Program_Release_Year>
     <Program_Cost_Dollars>0.00</Program_Cost_Dollars>
     <Program_Cost_Other_Code>EUR</Program_Cost_Other_Code>
     <Program_Cost_Other>0.00</Program_Cost_Other>
     <Program_Type>Freeware</Program_Type>
-    <Program_Release_Status>Major Update</Program_Release_Status>
+    <Program_Release_Status>Minor Update</Program_Release_Status>
     <Program_Install_Support>Install and Uninstall</Program_Install_Support>
     <Program_OS_Support>Win11,Win10</Program_OS_Support>
     <Program_Language>German,English,Chinese,Spanish,Russian</Program_Language>
     <File_Info>
       <!-- Dateigroesse aktualisieren nach jedem Build (dist/VidiVerify-Setup.exe) -->
       <Filename_Versioned>VidiVerify-Setup.exe</Filename_Versioned>
-      <Filename_Previous>VidiVerify Setup 1.4.9.exe</Filename_Previous>
+      <Filename_Previous>VidiVerify Setup 1.5.0.exe</Filename_Previous>
       <Filename_Generic>VidiVerify-Setup.exe</Filename_Generic>
-      <Filename_Long>VidiVerify Setup 1.5.0.exe</Filename_Long>
-      <Install_File_Size_Bytes>70757008</Install_File_Size_Bytes>
-      <Install_File_Size_K>69098</Install_File_Size_K>
-      <Install_File_Size_MB>67</Install_File_Size_MB>
+      <Filename_Long>VidiVerify Setup 1.5.1.exe</Filename_Long>
+      <Install_File_Size_Bytes>71569432</Install_File_Size_Bytes>
+      <Install_File_Size_K>69892</Install_File_Size_K>
+      <Install_File_Size_MB>68</Install_File_Size_MB>
       <!-- Custom Extension: SHA-256-Hash der Setup-Datei (nicht im PAD-Standard, aber von vielen Portalen ausgewertet als Integritaetsnachweis) -->
-      <File_SHA256>7E7B0173C87D2034B2BF74782EE268A9CDFF7A8FF84A297E7AE338BA0E61B6A2</File_SHA256>
+      <File_SHA256>41479CB2DA1227231F53E3AC0243A13A4F4BE8EF344BD898F0FFB0EB3806312A</File_SHA256>
       <!-- Custom Extension: Sidecar-URL mit dem Hash als Klartext-Datei -->
-      <File_SHA256_URL>https://vidiverify.de/releases/v1.5.0/VidiVerify-Setup.exe.sha256</File_SHA256_URL>
+      <File_SHA256_URL>https://vidiverify.de/releases/v1.5.1/VidiVerify-Setup.exe.sha256</File_SHA256_URL>
     </File_Info>
     <Expire_Info>
       <Has_Expire_Info>N</Has_Expire_Info>
@@ -175,11 +175,11 @@ Systemanforderungen: Windows 10 oder 11 (64-Bit), ca. 120 MB Speicherplatz; Plug
       <!-- Primärer Download: direkter, redirect-freier versionierter Pfad auf eigener Domain.
            Wird von strengen Validierern (z. B. Microsoft Store) zwingend verlangt; funktioniert
            ebenso für klassische Portale (Heise, Filehorse, Softpedia). -->
-      <Primary_Download_URL>https://vidiverify.de/releases/v1.5.0/VidiVerify-Setup.exe</Primary_Download_URL>
+      <Primary_Download_URL>https://vidiverify.de/releases/v1.5.1/VidiVerify-Setup.exe</Primary_Download_URL>
       <!-- Sekundär: GitHub-Release als kanonische Quelle (mit Changelogs, Signaturen).
            Hinweis: liefert 302-Redirect auf objects.githubusercontent.com mit signierter,
            kurzlebiger CDN-URL. Für Portale, die Redirects folgen, ungehinderte Quelle. -->
-      <Secondary_Download_URL>https://github.com/VidiVerify/vidiverify-releases/releases/download/v1.5.0/VidiVerify-Setup.exe</Secondary_Download_URL>
+      <Secondary_Download_URL>https://github.com/VidiVerify/vidiverify-releases/releases/download/v1.5.1/VidiVerify-Setup.exe</Secondary_Download_URL>
       <!-- Zusätzlich: menschliche Downloadseite (Landingpage) -->
       <Additional_Download_URL>https://vidiverify.de/download</Additional_Download_URL>
       <Program_Info_URL>https://vidiverify.de</Program_Info_URL>

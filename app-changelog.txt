@@ -5,6 +5,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · Versionierun
 
 ---
 
+## [1.5.1] – 2026-12-27
+
+### Verbessert
+- **Restdauer auf einen Blick** - Während einer Prüfung steht jetzt gross in der Fortschrittskarte, wie lange es noch etwa dauert und um welche Uhrzeit VidiVerify fertig ist. Das gilt auch für längere Reparaturen in Media Repair (PRO). Am Ende bleibt die Gesamtdauer stehen.
+- **Fortschrittskarte zeigt auch die Reparatur** - Balken, Status und Dauer laufen von der Reparatur bis zur Verifizierung durch.
+- **Prüfung nennt die Fundstelle** - Findet VidiVerify Schäden, steht dabei, was und wo: „Bildfehler 13:26 bis 16:45“. Der Bericht führt alle Stellen auf.
+- **Neue Einstellungen unter „Leistung“** - Bildschirm und Rechner bleiben während Prüfung und Reparatur wach, abschaltbar. Bei High-Performance lässt sich die Priorität auf „Normal“ stellen, damit der Rechner nebenher gut bedienbar bleibt.
+- **VidiVerify Music** - Unsere Musikseite ist jetzt über das Menü „Hilfe“ erreichbar.
+- **Plug-ins und Bausteine aktualisiert** - MediaInfo 26.12, MKVToolNix 104.0 und neue Programmbibliotheken, die bekannte Sicherheitslücken schliessen.
+
+### Behoben
+- **Bildschäden in HEVC-Filmen werden rot gemeldet** - Bisher zeigte die Vollprüfung dafür nur eine Warnung.
+- **Beschädigter Ton in AC3 und E-AC3 wird erkannt** - Solche Schäden blieben teils unbemerkt, weil ffmpeg sie nicht meldet.
+- **Vollprüfung läuft bei Schäden bis zum Ende** - In seltenen Fällen endete sie bei beschädigten Dateien vorzeitig.
+- **Prüfung auf Netzlaufwerken stabiler** - In seltenen Fällen brach sie unter hoher Last ab, obwohl die Verbindung noch stand.
+- **Diagnose genauer** - Sie untersucht jetzt die gefundene Stelle statt nur den Anfang, erkennt abgeschnittene Dateien und meldet bei sauberen MKV-Dateien keinen Fehlalarm mehr.
+- **Media Repair rettet mehr Dateien** - Abgeschnittene Aufnahmen und gelungene MKV-Reparaturen wurden zu Unrecht verworfen. Bei DVD-Dateien bleibt der Balken nicht mehr vor 80 % stehen, und je Ergebnis kommt nur noch eine Rückfrage.
+- **Camcorder-Aufnahmen (MTS/M2TS) und ältere MOV-Dateien werden erkannt** - Die Typintegrität meldete dort bisher „kein Signal“.
+- **Support-Paket gründlicher anonymisiert** - Emailadressen, Netzwerkadressen und Ordnerpfade werden vollständiger maskiert.
+- **Update-Fragen beim Start kommen nacheinander** - Programm und Plug-ins fragten bisher gleichzeitig.
+
+---
+
 ## [1.5.0] – 2026-10-16
 
 ### Neu
