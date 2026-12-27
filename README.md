@@ -38,7 +38,7 @@ Entwickelt für **Archivare, Kuratoren und Postproduktions-Profis** — und gena
 |---|---|
 | 🔍 **Vorprüfung** | Drag & Drop · Magic-Bytes-Validierung · Magika-ML-Tiefenprüfung optional |
 | ⚡ **QuickCheck** | Rechtsklick im Windows-Explorer · Sekunden-Vorabprüfung ohne App-Start · Status-Orb + Befund + Mediadaten |
-| 🛡️ **Integritätsprüfung** | Plug-in-basierte Frame-Analyse via FFmpeg · Auto-Eskalation bei Auffälligkeiten |
+| 🛡️ **Integritätsprüfung** | Plug-in-basierte Frame-Analyse via FFmpeg · Fundstelle mit Zeitangabe · Auto-Eskalation bei Auffälligkeiten |
 | 🩺 **Diagnosemodus** | Streamcopy + ffprobe-Tiefenanalyse + Decode-Layer · Ursachen-Attribution für DVD-, DTS- und Container-Anomalien |
 | 📊 **Media Analyse** | Container · Codec · Bitrate · Auflösung · Atmos- & DTS:X-Erkennung · Bittiefe · Channel-Layout |
 | 📋 **Formatprüfung** | **70+ unterstützte Formate** · AVC, HEVC, AV1, MPEG-1/2/4, ProRes, DNxHD · AAC, AC3, EAC3, DTS, TrueHD, FLAC |
@@ -47,17 +47,19 @@ Entwickelt für **Archivare, Kuratoren und Postproduktions-Profis** — und gena
 | 🛠️ **Media Repair** (PRO) | Reparatur aus dem Prüfbefund · 16 Methoden, verlustfreie zuerst · Pflicht-Verifizierung · RepairMAP |
 | 📚 **Media Stapel** (PRO) | Ganze Ordner prüfen · Pause und Fortsetzen · Ergebnisfenster mit Filter · StapelMAP |
 | 🎞️ **Media Test** | Bildgenaues Video-Detailfenster mit Hochleistungs-Vorschau, KPI-Kacheln und Bitratenverlauf · eigenes Audio-Detailfenster mit Wellenform, Dropout- und Cutoff-/Upcoding-Erkennung |
-| 📡 **Live-Telemetrie** | CPU · RAM · Netzwerk · Leserate während der Prüfung sichtbar |
+| 📡 **Live-Telemetrie** | Restdauer mit Uhrzeit · CPU · RAM · Netzwerk · Leserate während der Prüfung sichtbar |
 | 🌍 **Mehrsprachig** | App: DE · EN · ES · RU · 中文 · Website: DE · EN |
 | 🔐 **Verifizierbar** | Signierte Builds · SHA-256-Prüfwert je Release · lokale Verarbeitung, **keine Cloud** |
 
-## 🆕 Neu in v1.5.0
+## 🆕 Neu in v1.5.1
 
-- **Media Repair (PRO): defekte Videos reparieren statt neu beschaffen.** Aus dem Prüfbefund heraus empfiehlt VidiVerify die passende von 16 Reparaturmethoden, verlustfreie zuerst, und verifiziert das Ergebnis danach selbst. Das Revisionsblatt RepairMAP dokumentiert jede Reparatur lückenlos, bis zur Prüfsumme.
-- **Media Stapel (PRO): ganze Ordner in einem Lauf.** Beliebig viele Dateien nacheinander prüfen, pausieren und fortsetzen, sogar nach einem Neustart. Am Ende stehen ein filterbares Ergebnisfenster und die StapelMAP als Bericht.
-- **PRO und LIFETIME direkt aus der App.** Bezahlt wird über Paddle, die signierte Lizenz kommt danach von selbst in die App. Wer PRO hat, bekommt es beim Upgrade auf LIFETIME voll angerechnet.
-- **Bewertung zum Nachlesen.** Jede Ampel folgt einem versionierten Regelwerk, einsehbar im Fenster „Bewertungsdetails & Symbole", und jeder Bericht nennt den Stand, nach dem geprüft wurde.
-- **Russisch als fünfte Sprache.** Dazu ein Setup, das alle Sprachen der App spricht.
+- **Restdauer auf einen Blick.** Gross in der Fortschrittskarte: wie lange es noch dauert und um welche Uhrzeit VidiVerify fertig ist. Auch bei längeren Reparaturen in Media Repair (PRO).
+- **Nicht nur ob, sondern wo.** VidiVerify nennt die Fundstelle: „Bildfehler 13:26 bis 16:45“. Du springst direkt hin, statt den ganzen Film abzusuchen, und der Bericht führt alle Stellen auf.
+- **Findet Schäden, über die FFmpeg schweigt.** Beschädigter Ton in AC3 und E-AC3 fliegt jetzt über die Prüfsumme jedes Tonblocks auf, Bildschäden in HEVC-Filmen werden klar rot gemeldet.
+- **Media Repair (PRO) rettet mehr Dateien.** Abgeschnittene Aufnahmen und reparierte MKV-Dateien, die bisher durchfielen, kommen jetzt ans Ziel. Balken, Status und Dauer laufen von der Reparatur bis zur Verifizierung durch.
+- **Stark im Netzwerk, sanft zum Rechner.** Prüfungen auf Netzlaufwerken laufen stabiler, der Rechner bleibt dabei wach, und mit Priorität „Normal“ arbeitest du nebenher flüssig weiter.
+
+**Seit v1.5.0 an Bord:** Media Repair und Media Stapel (PRO), Kauf und Freischaltung direkt aus der App, ein versioniertes Regelwerk hinter jeder Ampel und Russisch als fünfte Sprache.
 
 ## 🚀 Bezugsquellen
 
@@ -122,7 +124,7 @@ Built for **archivists, curators, post-production professionals** — and equall
 |---|---|
 | 🔍 **Pre-check** | Drag & drop · Magic-bytes validation · Magika ML deep check (optional) |
 | ⚡ **QuickCheck** | Right-click in Windows Explorer · seconds-fast pre-inspection without launching the app · status orb + finding + media data |
-| 🛡️ **Integrity check** | Plug-in-based frame analysis via FFmpeg · Auto-escalation on anomalies |
+| 🛡️ **Integrity check** | Plug-in-based frame analysis via FFmpeg · damage located by timecode · Auto-escalation on anomalies |
 | 🩺 **Diagnostic mode** | Streamcopy + ffprobe deep analysis + decode layer · Cause attribution for DVD, DTS and container anomalies |
 | 📊 **Media analysis** | Container · Codec · Bitrate · Resolution · Atmos & DTS:X detection · Bit depth · Channel layout |
 | 📋 **Format verification** | **70+ supported formats** · AVC, HEVC, AV1, MPEG-1/2/4, ProRes, DNxHD · AAC, AC3, EAC3, DTS, TrueHD, FLAC |
@@ -131,17 +133,19 @@ Built for **archivists, curators, post-production professionals** — and equall
 | 🛠️ **Media Repair** (PRO) | Repair from the check result · 16 methods, lossless first · mandatory verification · RepairMAP |
 | 📚 **Media Batch** (PRO) | Check whole folders · pause and resume · filterable results window · StapelMAP |
 | 🎞️ **Media Test** | Frame-accurate video detail window with high-performance preview, KPI tiles and bitrate timeline · dedicated audio detail window with waveform, dropout and cutoff/upcoding detection |
-| 📡 **Live telemetry** | CPU · RAM · Network · Read rate visible during the check |
+| 📡 **Live telemetry** | Time remaining with finish time · CPU · RAM · Network · Read rate visible during the check |
 | 🌍 **Multilingual** | App: DE · EN · ES · RU · 中文 · Website: DE · EN |
 | 🔐 **Verifiable** | Signed builds · SHA-256 hash per release · Local processing, **no cloud** |
 
-### 🆕 New in v1.5.0
+### 🆕 New in v1.5.1
 
-- **Media Repair (PRO): repair damaged videos instead of replacing them.** Based on the check result, VidiVerify recommends the right one of 16 repair methods, lossless ones first, and then verifies the result itself. The RepairMAP audit sheet documents every repair in full, down to the checksum.
-- **Media Batch (PRO): whole folders in one run.** Check any number of files in a row, pause and resume, even after a restart. At the end you get a filterable results window and the StapelMAP report.
-- **PRO and LIFETIME straight from the app.** Payment is handled by Paddle, and the signed license arrives in the app on its own. If you already own PRO, its full price is credited when you upgrade to LIFETIME.
-- **Ratings you can look up.** Every traffic light follows a versioned rule set, viewable in the "Rating details & symbols" window, and every report names the rule set it was checked against.
-- **Russian as a fifth language.** Plus a setup that speaks every language of the app.
+- **Time remaining at a glance.** Large and clear in the progress card: how long it will still take and what time VidiVerify will be done. Longer repairs in Media Repair (PRO) show it too.
+- **Not just whether, but where.** VidiVerify names the exact spot, for example picture errors from 13:26 to 16:45. Jump straight there instead of searching the whole film; the report lists every spot.
+- **Finds damage FFmpeg keeps quiet about.** Damaged AC3 and E-AC3 audio is now exposed by the checksum of every audio block, and picture damage in HEVC films is clearly flagged in red.
+- **Media Repair (PRO) rescues more files.** Truncated recordings and repaired MKV files that used to be rejected now make it through. Progress bar, status and duration run from the repair right through to verification.
+- **Strong on the network, gentle on your PC.** Checks on network drives run more reliably, your PC stays awake meanwhile, and with priority set to "Normal" you keep working smoothly alongside.
+
+**On board since v1.5.0:** Media Repair and Media Batch (PRO), purchase and activation straight from the app, a versioned rule set behind every traffic light, and Russian as a fifth language.
 
 ### 🚀 Where to get it
 
