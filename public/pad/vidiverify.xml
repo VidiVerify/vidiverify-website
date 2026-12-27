@@ -69,11 +69,11 @@
       <Filename_Previous>VidiVerify Setup 1.5.0.exe</Filename_Previous>
       <Filename_Generic>VidiVerify-Setup.exe</Filename_Generic>
       <Filename_Long>VidiVerify Setup 1.5.1.exe</Filename_Long>
-      <Install_File_Size_Bytes>71569432</Install_File_Size_Bytes>
+      <Install_File_Size_Bytes>71569600</Install_File_Size_Bytes>
       <Install_File_Size_K>69892</Install_File_Size_K>
       <Install_File_Size_MB>68</Install_File_Size_MB>
       <!-- Custom Extension: SHA-256-Hash der Setup-Datei (nicht im PAD-Standard, aber von vielen Portalen ausgewertet als Integritaetsnachweis) -->
-      <File_SHA256>41479CB2DA1227231F53E3AC0243A13A4F4BE8EF344BD898F0FFB0EB3806312A</File_SHA256>
+      <File_SHA256>044BF2B3C5AD9022DBA934D7574207F5775480F84995529DDC58A531812B3AE4</File_SHA256>
       <!-- Custom Extension: Sidecar-URL mit dem Hash als Klartext-Datei -->
       <File_SHA256_URL>https://vidiverify.de/releases/v1.5.1/VidiVerify-Setup.exe.sha256</File_SHA256_URL>
     </File_Info>
