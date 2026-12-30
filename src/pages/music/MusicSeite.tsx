@@ -413,11 +413,12 @@ export default function MusicSeite() {
    const springe = useCallback((a: number, i: number, anteil: number) => {
       const el = audio.current;
       if (!el) return;
-      const { dauer } = ALBEN[a].tracks[i];
+      const { dauer, datei } = ALBEN[a].tracks[i];
       if (lauf?.album !== a || lauf.i !== i) {
          spiele(a, i);
          el.addEventListener("loadedmetadata",
-            () => { el.currentTime = anteil * dauer; }, { once: true });
+            // Wer inzwischen weitergeklickt hat, soll dort nicht mittendrin landen.
+            () => { if (el.src.endsWith(datei)) el.currentTime = anteil * dauer; }, { once: true });
          return;
       }
       el.currentTime = anteil * (el.duration || dauer);
@@ -445,6 +446,23 @@ export default function MusicSeite() {
          el.removeEventListener("pause", aus);
          el.removeEventListener("timeupdate", zeitLauf);
          el.removeEventListener("loadedmetadata", meta);
+      };
+   }, []);
+
+   /* Immer nur EIN Tab spielt. Innerhalb der Seite gibt es ein einziges
+    * Audio-Element, aber zwei offene Tabs (etwa VOL. 001 und VOL. 002) wissen
+    * nichts voneinander und überlagern sich (Anwenderbefund 31.12.2026). Wer
+    * startet, sagt es an, die anderen pausieren. */
+   useEffect(() => {
+      const el = audio.current;
+      if (!el || !("BroadcastChannel" in window)) return;
+      const funk = new BroadcastChannel("vidiverify-musik");
+      const ansagen = () => funk.postMessage("spielt");
+      funk.onmessage = () => el.pause();
+      el.addEventListener("play", ansagen);
+      return () => {
+         el.removeEventListener("play", ansagen);
+         funk.close();
       };
    }, []);
 
