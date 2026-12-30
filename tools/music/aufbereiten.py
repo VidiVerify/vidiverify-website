@@ -12,7 +12,12 @@ woanders: --cover <Datei>.
     --titel "04=Neuer Titel" berichtigt einen Titel (Seite, Tags, ZIP);
                              mehrfach möglich, die Originale bleiben unberührt
     --zip <Datei.zip>        baut zusätzlich die ZIP für das GitHub-Release
+    --stand 2                hängt ?v=2 an die MP3-Adressen; nötig, wenn ein
+                             Album ersetzt wird (Browser halten MP3s 4 Stunden)
     --nur-json               schreibt nur die JSON, fasst public/ nicht an
+
+Liegt neben der MP3 eine gleichnamige .txt, gilt sie als Songtext: für die
+Seite, für das Tag DESCRIPTION und als Ordner „Songtexte" in der ZIP.
 
 Danach das Album in src/pages/music/alben.ts eintragen und unter
 public/music/<vol>/index.html die Facebook-Vorschau anlegen.
@@ -26,7 +31,7 @@ Was entsteht:
 - public/music/<vol>/cover.jpg, cover.webp   900 px, für die Seite
 - public/music/<vol>/og.jpg    1200x630, Vorschau für Facebook
 - src/pages/music/<vol ohne Strich>.json     Titel, Länge, Sprache, Wellenform
-                               und Songtext (aus dem Tag DESCRIPTION)
+                               und Songtext (.txt, sonst Tag DESCRIPTION)
 
 ffmpeg liegt auch der Website bei: public/plugins-fallback/ffmpeg/*.zip.
 Achtung: Der Pfad zu ffmpeg darf nicht zu lang sein (Win32-Grenze), also
@@ -90,10 +95,14 @@ def main() -> None:
     p.add_argument("--titel", action="append", default=[], metavar="NR=TITEL")
     p.add_argument("--zip", type=Path)
     p.add_argument("--info", type=Path, help="Textdatei, die mit in die ZIP kommt")
+    p.add_argument("--stand", default="", help="Fassung eines ersetzten Albums")
     p.add_argument("--nur-json", action="store_true")
     a = p.parse_args()
     neue_titel = dict(t.split("=", 1) for t in a.titel)
     dateien = sorted(a.album.glob("*.mp3"))
+    nummern = [f.name[:2] for f in dateien]
+    if nummern != [f"{i:02d}" for i in range(1, len(dateien) + 1)]:
+        p.error(f"Nummern doppelt oder lückenhaft: {nummern}")
     sprachen = a.sprachen.split(",") if a.sprachen else [""] * len(dateien)
     if len(sprachen) != len(dateien):
         p.error(f"{len(dateien)} Tracks, aber {len(sprachen)} Sprachen")
@@ -117,6 +126,10 @@ def main() -> None:
                     "-fflags", "+bitexact", "-flags:a", "+bitexact",
                     "-metadata", f"title={titel}", "-metadata", f"track={nr}",
                     "-metadata", "publisher=VidiVerify Signal Records"]
+            text_datei = f.with_suffix(".txt")
+            text = songtext(text_datei.read_text(encoding="utf-8-sig")) if text_datei.exists() else ""
+            if text:
+                tags += ["-metadata", "DESCRIPTION=" + text.replace("\n", "\r\n")]
             if not a.nur_json:
                 subprocess.run([str(a.ffmpeg / "ffmpeg"), "-v", "error", "-y",
                                 "-i", str(f), "-i", str(klein),
@@ -131,6 +144,8 @@ def main() -> None:
                                 "-i", str(f), "-map", "0", "-c", "copy", *tags,
                                 "-disposition:v", "attached_pic", str(voll)], check=True)
                 paket.write(voll, f"{ordner}/{nr} - VidiVerify - {titel}.mp3")
+                if text:
+                    paket.write(text_datei, f"{ordner}/Songtexte/{nr} - VidiVerify - {titel}.txt")
             meta = ffprobe(a.ffmpeg, f)
             tracks.append({
                 "nr": nr,
@@ -138,9 +153,9 @@ def main() -> None:
                 "sprache": sprachen[i - 1],
                 "dauer": round(float(meta["duration"]), 2),
                 "genre": meta.get("tags", {}).get("genre", ""),
-                "datei": f"/music/{a.vol}/{nr}.mp3",
+                "datei": f"/music/{a.vol}/{nr}.mp3" + (f"?v={a.stand}" if a.stand else ""),
                 "wellen": wellenform(a.ffmpeg, f),
-                "text": songtext(meta.get("tags", {}).get("DESCRIPTION", "")),
+                "text": text or songtext(meta.get("tags", {}).get("DESCRIPTION", "")),
             })
             print(nr, tracks[-1]["titel"], tracks[-1]["dauer"])
 

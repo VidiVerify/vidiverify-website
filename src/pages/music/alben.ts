@@ -50,7 +50,7 @@ export const ALBEN: Album[] = [
       nr: "002",
       tracks: VOL002,
       zip: RELEASES + "vol-002/VidiVerify-Feel-The-Sound-VOL-002.zip",
-      zipMb: 87,
+      zipMb: 111,
       farben: ["#ff8a3d", "#ff4f86", "#b04dff", "#22d3c5"],
       szene: "karibik",
       name: "Caribbean Holidays",
