@@ -13,6 +13,11 @@
  * genau dieses Albums trägt und nicht die der Startseite. `/music` zeigt das
  * neueste Album, `/music/vol-001` (`#music-001`) ein bestimmtes.
  *
+ * **Einzelne Songs.** `/music/vol-002/05` trägt die Vorschau dieses Songs
+ * (erzeugt von `tools/music/teilen.mjs`) und kommt als `#music-002-05` an. Der
+ * Song steht dann spielbereit in der Leiste; von selbst starten darf er
+ * nicht, das lassen die Browser nur nach einem Klick zu.
+ *
  * **Mehrere Alben.** Sie stehen in `alben.ts`; ausgewählt wird in der
  * `Plattenkiste`. Das GEZEIGTE Album (`album`) und der LAUFENDE Track (`lauf`)
  * sind getrennt: Blättern unterbricht die Musik nicht.
@@ -33,7 +38,7 @@ import {
 } from "lucide-react";
 import { TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY } from "@/constants/theme";
 import { spracheAus } from "@components/ui/proKaufTexte";
-import { ALBEN, albumAusHash, coverVon, verlaufVon, type Album } from "./alben";
+import { ALBEN, albumAusHash, trackAusHash, coverVon, verlaufVon, type Album } from "./alben";
 import Palmen from "./Palmen";
 import Plattenkiste from "./Plattenkiste";
 
@@ -57,6 +62,8 @@ const TEXTE = {
       laden: "Album herunterladen",
       ladenHinweis: (mb: number, n: number) => `ZIP · ${mb} MB · ${n} MP3s, Cover und Titelliste`,
       teilen: "Teilen",
+      songTeilen: "Diesen Song teilen",
+      songText: (titel: string, vol: string) => `„${titel}“ von VidiVerify, aus FEEL THE SOUND - VOL. ${vol}.`,
       kopiert: "Link kopiert",
       titelliste: "Titelliste",
       spalteTitel: "Titel",
@@ -103,6 +110,8 @@ const TEXTE = {
       laden: "Download album",
       ladenHinweis: (mb: number, n: number) => `ZIP · ${mb} MB · ${n} MP3s, cover and track list`,
       teilen: "Share",
+      songTeilen: "Share this song",
+      songText: (titel: string, vol: string) => `"${titel}" by VidiVerify, from FEEL THE SOUND - VOL. ${vol}.`,
       kopiert: "Link copied",
       titelliste: "Track list",
       spalteTitel: "Title",
@@ -300,14 +309,16 @@ export default function MusicSeite() {
 
    const audio = useRef<HTMLAudioElement>(null);
    const [album, setAlbum] = useState(() => albumAusHash(window.location.hash));
-   const [lauf, setLauf] = useState<{ album: number; i: number } | null>(null);
+   /** Der Song aus einem geteilten Link: gewählt, aber noch nicht gestartet. */
+   const [geteilt] = useState(() => trackAusHash(window.location.hash));
+   const [lauf, setLauf] = useState<{ album: number; i: number } | null>(geteilt);
    const [offenerText, setOffenerText] = useState<string | null>(null);
    const [laeuft, setLaeuft] = useState(false);
    const [pos, setPos] = useState(0);
-   const [laenge, setLaenge] = useState(0);
+   const [laenge, setLaenge] = useState(geteilt ? ALBEN[geteilt.album].tracks[geteilt.i].dauer : 0);
    const [lautstaerke, setLautstaerke] = useState(0.85);
    const [stumm, setStumm] = useState(false);
-   const [kopiert, setKopiert] = useState(false);
+   const [kopiert, setKopiert] = useState<string | null>(null);
    const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
    const tonKette = useRef<AudioContext | null>(null);
 
@@ -318,10 +329,16 @@ export default function MusicSeite() {
    /* Die Adresse auf das gezeigte Album. Die Weiterleitungen aus
     * `public/music/` kommen mit `/#music` an; wer DIESE Adresse teilt, bekäme
     * in Facebook die Vorschau der Startseite. */
+   const beimGeteilten = geteilt !== null && geteilt.album === album
+      && lauf?.album === geteilt.album && lauf.i === geteilt.i;
    useEffect(() => {
-      history.replaceState(null, "", `/music/vol-${gezeigt.nr}` + window.location.search);
+      const song = beimGeteilten && geteilt ? `/${gezeigt.tracks[geteilt.i].nr}` : "";
+      history.replaceState(null, "", `/music/vol-${gezeigt.nr}${song}` + window.location.search);
       document.title = `FEEL THE SOUND - VOL. ${gezeigt.nr} | VidiVerify`;
-   }, [gezeigt]);
+   }, [gezeigt, beimGeteilten, geteilt]);
+   useEffect(() => {
+      if (audio.current && geteilt) audio.current.src = ALBEN[geteilt.album].tracks[geteilt.i].datei;
+   }, [geteilt]);
    useEffect(() => {
       const alt = document.title;
       window.scrollTo(0, 0);
@@ -372,12 +389,18 @@ export default function MusicSeite() {
       }
    }, []);
 
+   const geteiltGezaehlt = useRef(false);
    const spiele = useCallback((a: number, i: number) => {
       const el = audio.current;
       if (!el) return;
       tonAnschliessen();
       if (lauf?.album === a && lauf.i === i) {
-         if (el.paused) void el.play(); else el.pause();
+         if (el.paused) void el.play().catch(() => setLaeuft(false)); else el.pause();
+         // Der geteilte Song ist schon gewählt; sein erster Start zählt hier.
+         if (geteilt?.album === a && geteilt.i === i && !geteiltGezaehlt.current) {
+            geteiltGezaehlt.current = true;
+            zaehlen(`${ALBEN[a].zaehlung}/play/${ALBEN[a].tracks[i].nr}`);
+         }
          return;
       }
       const tr = ALBEN[a].tracks[i];
@@ -386,8 +409,9 @@ export default function MusicSeite() {
       setLaenge(tr.dauer);
       el.src = tr.datei;
       void el.play().catch(() => setLaeuft(false));
+      geteiltGezaehlt.current = true;
       zaehlen(`${ALBEN[a].zaehlung}/play/${tr.nr}`);
-   }, [lauf, tonAnschliessen]);
+   }, [lauf, geteilt, tonAnschliessen]);
 
    /** Der grosse Knopf gilt dem GEZEIGTEN Album. */
    const albumUmschalten = useCallback(
@@ -523,17 +547,23 @@ export default function MusicSeite() {
 
    useEffect(() => () => { void tonKette.current?.close(); }, []);
 
-   const teilen = async () => {
-      zaehlen(`${gezeigt.zaehlung}/share`);
-      const url = `https://vidiverify.de/music/vol-${gezeigt.nr}`;
-      const daten = { title: `FEEL THE SOUND - VOL. ${gezeigt.nr}`, text: gezeigt.teilen[spr], url };
+   /** Das gezeigte Album teilen, mit `tr` nur diesen Song. */
+   const teilen = async (tr?: Album["tracks"][number]) => {
+      const song = tr ? `/${tr.nr}` : "";
+      zaehlen(`${gezeigt.zaehlung}/share${song}`);
+      const url = `https://vidiverify.de/music/vol-${gezeigt.nr}${song}`;
+      const daten = {
+         title: tr ? `${tr.titel} | VidiVerify` : `FEEL THE SOUND - VOL. ${gezeigt.nr}`,
+         text: tr ? t.songText(tr.titel, gezeigt.nr) : gezeigt.teilen[spr],
+         url,
+      };
       try {
          if (navigator.share) { await navigator.share(daten); return; }
       } catch { return; /* abgebrochen */ }
       try {
          await navigator.clipboard.writeText(url);
-         setKopiert(true);
-         setTimeout(() => setKopiert(false), 2200);
+         setKopiert(tr?.nr ?? "album");
+         setTimeout(() => setKopiert(null), 2200);
       } catch { /* kein Zugriff */ }
    };
 
@@ -601,9 +631,9 @@ export default function MusicSeite() {
                            <small>{t.ladenHinweis(gezeigt.zipMb, gezeigt.tracks.length)}</small>
                         </span>
                      </a>
-                     <button type="button" className="vvm-knopf vvm-knopf-rund" onClick={teilen}
-                             aria-label={t.teilen} title={kopiert ? t.kopiert : t.teilen}>
-                        {kopiert ? <Check size={18} /> : <Share2 size={18} />}
+                     <button type="button" className="vvm-knopf vvm-knopf-rund" onClick={() => void teilen()}
+                             aria-label={t.teilen} title={kopiert === "album" ? t.kopiert : t.teilen}>
+                        {kopiert === "album" ? <Check size={18} /> : <Share2 size={18} />}
                      </button>
                   </div>
                   <p className="vvm-motto">
@@ -621,7 +651,7 @@ export default function MusicSeite() {
                <div className="vvm-zeile vvm-kopfzeile" aria-hidden="true">
                   <span>#</span><span>{t.spalteTitel}</span><span className="vvm-nur-breit" />
                   <span className="vvm-nur-mittel">{t.spalteSprache}</span>
-                  <span style={{ textAlign: "right" }}>{t.spalteDauer}</span><span /><span />
+                  <span style={{ textAlign: "right" }}>{t.spalteDauer}</span><span /><span /><span />
                </div>
                {gezeigt.tracks.map((tr, i) => {
                   const istAktiv = hierLauf === i;
@@ -657,6 +687,12 @@ export default function MusicSeite() {
                               <FileText size={15} />
                            </button>
                         ) : <span />}
+                        <button type="button" className={`vvm-track-laden ${kopiert === tr.nr ? "an" : ""}`}
+                                title={kopiert === tr.nr ? t.kopiert : t.songTeilen}
+                                aria-label={`${t.songTeilen}: ${tr.titel}`}
+                                onClick={() => void teilen(tr)}>
+                           {kopiert === tr.nr ? <Check size={15} /> : <Share2 size={15} />}
+                        </button>
                         <a className="vvm-track-laden" href={tr.datei}
                            download={`VidiVerify - ${tr.nr} - ${tr.titel}.mp3`}
                            title={t.trackLaden} aria-label={`${t.trackLaden}: ${tr.titel}`}
@@ -893,7 +929,7 @@ const CSS = `
 .vvm-h2 { font-size: 22px; font-weight: 800; margin-bottom: 16px; letter-spacing: -.01em; }
 .vvm-liste { border-radius: 14px; background: rgba(15,15,35,.5); border: 1px solid rgba(255,255,255,.06);
    backdrop-filter: blur(16px); overflow: hidden; }
-.vvm-zeile { display: grid; grid-template-columns: 44px minmax(160px, 1.1fr) minmax(200px, 1.6fr) 100px 54px 32px 32px;
+.vvm-zeile { display: grid; grid-template-columns: 44px minmax(160px, 1.1fr) minmax(200px, 1.6fr) 100px 54px 32px 32px 32px;
    gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,.045);
    transition: background .15s; }
 .vvm-zeile:first-child { border-top: none; }
@@ -983,7 +1019,7 @@ const CSS = `
 /* Schmaler */
 @media (max-width: 1023px) {
    .vvm-nur-breit { display: none; }
-   .vvm-zeile { grid-template-columns: 44px 1fr 100px 54px 32px 32px; }
+   .vvm-zeile { grid-template-columns: 44px 1fr 100px 54px 32px 32px 32px; }
    .vvm-player-rechts canvas { display: none; }
 }
 @media (max-width: 760px) {
@@ -998,7 +1034,9 @@ const CSS = `
    .vvm-platte { max-width: 300px; width: 78%; margin: 0 auto 0 0; }
    .vvm-rahmen { padding: 0 16px; }
    .vvm-nur-mittel { display: none; }
-   .vvm-zeile { grid-template-columns: 38px 1fr 40px 30px 30px; gap: 6px; padding: 10px 10px; }
+   /* Die Länge weicht dem Teilen-Knopf; sie steht in der Player-Leiste. */
+   .vvm-zeile { grid-template-columns: 38px 1fr 30px 30px 30px; gap: 6px; padding: 10px 10px; }
+   .vvm-zeile > .vvm-dauer, .vvm-kopfzeile > span:nth-child(5) { display: none; }
    .vvm-unten { grid-template-columns: 1fr; }
    .vvm-knopf-laden { flex: 1 1 100%; justify-content: center; order: 3; }
    .vvm-player-innen { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 8px 12px 10px; }

@@ -4,7 +4,8 @@
  * Ein neues Album braucht: die Dateien aus `tools/music/aufbereiten.py`, einen
  * Eintrag hier, `public/music/<vol>/index.html` für die Facebook-Vorschau, je
  * eine Zeile in `public/404.html` und `public/sitemap.xml` und die Vorschau in
- * `public/music/index.html`, die immer das neueste Album zeigt.
+ * `public/music/index.html`, die immer das neueste Album zeigt. Danach
+ * `node tools/music/teilen.mjs` für die Vorschau der einzelnen Songs.
  */
 import VOL001 from "./vol001.json";
 import VOL002 from "./vol002.json";
@@ -95,6 +96,15 @@ export const verlaufVon = ({ farben: [a, b, c] }: Album) =>
 
 /** Welches Album die Adresse meint (`#music-001`); ohne Angabe das neueste. */
 export function albumAusHash(hash: string): number {
-   const nr = /^#music-(\d{3})$/.exec(hash)?.[1];
+   const nr = /^#music-(\d{3})(?:-\d{2})?$/.exec(hash)?.[1];
    return Math.max(0, ALBEN.findIndex((a) => a.nr === nr));
+}
+
+/** Der geteilte Song (`#music-002-05`); `null`, wenn keiner gemeint ist. */
+export function trackAusHash(hash: string): { album: number; i: number } | null {
+   const m = /^#music-(\d{3})-(\d{2})$/.exec(hash);
+   if (!m) return null;
+   const album = ALBEN.findIndex((a) => a.nr === m[1]);
+   const i = ALBEN[album]?.tracks.findIndex((t) => t.nr === m[2]) ?? -1;
+   return i < 0 ? null : { album, i };
 }

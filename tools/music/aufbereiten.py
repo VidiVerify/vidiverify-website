@@ -20,7 +20,8 @@ Liegt neben der MP3 eine gleichnamige .txt, gilt sie als Songtext: für die
 Seite, für das Tag DESCRIPTION und als Ordner „Songtexte" in der ZIP.
 
 Danach das Album in src/pages/music/alben.ts eintragen und unter
-public/music/<vol>/index.html die Facebook-Vorschau anlegen.
+public/music/<vol>/index.html die Facebook-Vorschau anlegen. Zum Schluss
+`node tools/music/teilen.mjs` für die Vorschau der einzelnen Songs.
 
 Was entsteht:
 
